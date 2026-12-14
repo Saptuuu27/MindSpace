@@ -1,0 +1,6 @@
+{
+  "name": "MindSpace",
+  "description": "Smart distraction-free workspace with focus schedules, app blocking rules, study timer, distraction alerts, and productivity tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
