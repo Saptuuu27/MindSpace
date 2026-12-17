@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MindSpace Extension</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <div class="brand">MindSpace</div>
+        <span id="cache-badge" class="badge">Offline Cache Ready</span>
+      </header>
+
+      <section id="login-view" class="card">
+        <h1>Sign in to Lab Workspace</h1>
+        <p class="muted">Enter your Organization Code and admin-provisioned credentials.</p>
+        <p id="login-error" class="error hidden"></p>
+        <form id="login-form">
+          <label for="org-code">Organization Code</label>
+          <input id="org-code" type="text" placeholder="KGIT24" required />
+
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="rohit.cse22031@kitm.example.in" required />
+
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="Assigned password" required />
+
+          <button id="login-btn" type="submit" class="btn-primary">Connect & Sync Rules</button>
+        </form>
+      </section>
+
+      <section id="status-view" class="card hidden">
+        <div class="status-row">
+          <div>
+            <p class="muted" id="org-label">Organization</p>
+            <h2 id="user-name">Student</h2>
+          </div>
+          <span id="strict-badge" class="strict hidden">STRICT LOCK</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat-box">
+            <span class="stat-label">Active Rules</span>
+            <strong id="rules-count">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Policy Mode</span>
+            <strong id="policy-mode">Blocklist</strong>
+          </div>
+        </div>
+
+        <p id="sync-status" class="muted"></p>
+        <p id="status-error" class="error hidden"></p>
+
+        <div class="actions">
+          <button id="sync-btn" type="button" class="btn-primary">Sync Rules Now</button>
+          <button id="logout-btn" type="button" class="btn-secondary">Sign Out</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

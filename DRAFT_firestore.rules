@@ -1,0 +1,470 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function hasUserDoc() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function callerData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActiveCaller() {
+      return hasUserDoc() && callerData().status == 'active';
+    }
+
+    function isOrgMember(orgId) {
+      return isActiveCaller() && callerData().orgId == orgId;
+    }
+
+    function isOrgAdmin(orgId) {
+      return isOrgMember(orgId) && callerData().role == 'admin';
+    }
+
+    // Validation helpers (Anti-Update-Gap blueprints)
+    function isValidOrganization(data) {
+      return data.keys().hasAll([
+          'name', 'orgCode', 'adminUid', 'whitelistMode', 'allowedDomains',
+          'defaultPomodoroMinutes', 'defaultBreakMinutes', 'strictLockDefault',
+          'blockedMessage', 'seeded', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'orgCode', 'adminUid', 'whitelistMode', 'allowedDomains',
+          'defaultPomodoroMinutes', 'defaultBreakMinutes', 'strictLockDefault',
+          'blockedMessage', 'seeded', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.orgCode is string && data.orgCode.size() >= 4 && data.orgCode.size() <= 24 && data.orgCode.matches('^[A-Z0-9\\-]+$')
+        && isValidId(data.adminUid)
+        && data.whitelistMode is bool
+        && data.allowedDomains is list && data.allowedDomains.size() <= 50
+        && (data.allowedDomains.size() == 0 || data.allowedDomains[0] is string)
+        && data.defaultPomodoroMinutes is number && data.defaultPomodoroMinutes >= 5 && data.defaultPomodoroMinutes <= 180
+        && data.defaultBreakMinutes is number && data.defaultBreakMinutes >= 1 && data.defaultBreakMinutes <= 60
+        && data.strictLockDefault is bool
+        && data.blockedMessage is string && data.blockedMessage.size() <= 280
+        && data.seeded is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrgCodeLookup(data) {
+      return data.keys().hasAll(['orgId', 'name', 'adminUid', 'createdAt'])
+        && data.keys().hasOnly(['orgId', 'name', 'adminUid', 'createdAt'])
+        && isValidId(data.orgId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && isValidId(data.adminUid)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'orgId', 'orgCode', 'groupId', 'name', 'memberId', 'email',
+          'role', 'status', 'online', 'streakDays', 'totalFocusMinutes',
+          'sessionsCompleted', 'lastFocusDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'orgId', 'orgCode', 'groupId', 'name', 'memberId', 'email',
+          'role', 'status', 'online', 'streakDays', 'totalFocusMinutes',
+          'sessionsCompleted', 'lastFocusDate', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && isValidId(data.orgId)
+        && data.orgCode is string && data.orgCode.size() >= 4 && data.orgCode.size() <= 24
+        && data.groupId is string && data.groupId.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.memberId is string && data.memberId.size() <= 40
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.role in ['admin', 'user']
+        && data.status in ['active', 'deactivated']
+        && data.online is bool
+        && data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 3650
+        && data.totalFocusMinutes is number && data.totalFocusMinutes >= 0 && data.totalFocusMinutes <= 1000000
+        && data.sessionsCompleted is number && data.sessionsCompleted >= 0 && data.sessionsCompleted <= 100000
+        && data.lastFocusDate is string && data.lastFocusDate.size() <= 32
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGroup(data) {
+      return data.keys().hasAll(['orgId', 'name', 'location', 'description', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['orgId', 'name', 'location', 'description', 'createdBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.orgId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.location is string && data.location.size() <= 80
+        && data.description is string && data.description.size() <= 240
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBlockRule(data) {
+      return data.keys().hasAll(['orgId', 'groupId', 'type', 'value', 'mode', 'enabled', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['orgId', 'groupId', 'type', 'value', 'mode', 'enabled', 'createdBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.orgId)
+        && data.groupId is string && data.groupId.size() >= 1 && data.groupId.size() <= 128
+        && data.type in ['website', 'category', 'keyword']
+        && data.value is string && data.value.size() >= 1 && data.value.size() <= 120
+        && data.mode in ['block', 'allow']
+        && data.enabled is bool
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSchedule(data) {
+      return data.keys().hasAll(['orgId', 'groupId', 'name', 'days', 'startTime', 'endTime', 'strictLock', 'enabled', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['orgId', 'groupId', 'name', 'days', 'startTime', 'endTime', 'strictLock', 'enabled', 'createdBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.orgId)
+        && data.groupId is string && data.groupId.size() >= 1 && data.groupId.size() <= 128
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.days is list && data.days.size() >= 1 && data.days.size() <= 7
+        && data.days[0] is number
+        && data.startTime is string && data.startTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && data.endTime is string && data.endTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && data.strictLock is bool
+        && data.enabled is bool
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLabSession(data) {
+      return data.keys().hasAll(['orgId', 'groupId', 'title', 'durationMinutes', 'strictLock', 'status', 'startedBy', 'startedAt', 'endsAt', 'endedAt', 'updatedAt'])
+        && data.keys().hasOnly(['orgId', 'groupId', 'title', 'durationMinutes', 'strictLock', 'status', 'startedBy', 'startedAt', 'endsAt', 'endedAt', 'updatedAt'])
+        && isValidId(data.orgId)
+        && data.groupId is string && data.groupId.size() >= 1 && data.groupId.size() <= 128
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 100
+        && data.durationMinutes is number && data.durationMinutes >= 1 && data.durationMinutes <= 480
+        && data.strictLock is bool
+        && data.status in ['active', 'ended']
+        && isValidId(data.startedBy)
+        && data.startedAt is timestamp
+        && data.endsAt is timestamp
+        && (data.endedAt is string || data.endedAt is timestamp)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBlockLog(data) {
+      return data.keys().hasAll(['orgId', 'groupId', 'userId', 'userName', 'url', 'domain', 'ruleLabel', 'source', 'createdAt'])
+        && data.keys().hasOnly(['orgId', 'groupId', 'userId', 'userName', 'url', 'domain', 'ruleLabel', 'source', 'createdAt'])
+        && isValidId(data.orgId)
+        && data.groupId is string && data.groupId.size() <= 128
+        && isValidId(data.userId)
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 80
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 300
+        && data.domain is string && data.domain.size() >= 1 && data.domain.size() <= 120
+        && data.ruleLabel is string && data.ruleLabel.size() >= 1 && data.ruleLabel.size() <= 120
+        && data.source in ['extension', 'web']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUnblockRequest(data) {
+      return data.keys().hasAll(['orgId', 'groupId', 'userId', 'userName', 'domain', 'reason', 'status', 'reviewedBy', 'reviewNote', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['orgId', 'groupId', 'userId', 'userName', 'domain', 'reason', 'status', 'reviewedBy', 'reviewNote', 'createdAt', 'updatedAt'])
+        && isValidId(data.orgId)
+        && data.groupId is string && data.groupId.size() <= 128
+        && isValidId(data.userId)
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 80
+        && data.domain is string && data.domain.size() >= 2 && data.domain.size() <= 140
+        && data.reason is string && data.reason.size() >= 4 && data.reason.size() <= 320
+        && data.status in ['pending', 'approved', 'denied']
+        && data.reviewedBy is string && data.reviewedBy.size() <= 128
+        && data.reviewNote is string && data.reviewNote.size() <= 240
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['orgId', 'actorId', 'actorName', 'action', 'targetType', 'targetLabel', 'details', 'createdAt'])
+        && data.keys().hasOnly(['orgId', 'actorId', 'actorName', 'action', 'targetType', 'targetLabel', 'details', 'createdAt'])
+        && isValidId(data.orgId)
+        && isValidId(data.actorId)
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 80
+        && data.action is string && data.action.size() >= 2 && data.action.size() <= 64
+        && data.targetType is string && data.targetType.size() >= 2 && data.targetType.size() <= 40
+        && data.targetLabel is string && data.targetLabel.size() >= 1 && data.targetLabel.size() <= 120
+        && data.details is string && data.details.size() <= 280
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['orgId', 'groupId', 'title', 'message', 'priority', 'authorId', 'authorName', 'createdAt'])
+        && data.keys().hasOnly(['orgId', 'groupId', 'title', 'message', 'priority', 'authorId', 'authorName', 'createdAt'])
+        && isValidId(data.orgId)
+        && data.groupId is string && data.groupId.size() >= 1 && data.groupId.size() <= 128
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 100
+        && data.message is string && data.message.size() >= 2 && data.message.size() <= 500
+        && data.priority in ['normal', 'important']
+        && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFocusLog(data) {
+      return data.keys().hasAll(['orgId', 'groupId', 'userId', 'userName', 'durationMinutes', 'mode', 'strictLocked', 'completed', 'createdAt'])
+        && data.keys().hasOnly(['orgId', 'groupId', 'userId', 'userName', 'durationMinutes', 'mode', 'strictLocked', 'completed', 'createdAt'])
+        && isValidId(data.orgId)
+        && data.groupId is string && data.groupId.size() <= 128
+        && isValidId(data.userId)
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 80
+        && data.durationMinutes is number && data.durationMinutes >= 1 && data.durationMinutes <= 240
+        && data.mode in ['pomodoro', 'deep_study', 'sprint']
+        && data.strictLocked is bool
+        && data.completed is bool
+        && data.createdAt is timestamp;
+    }
+
+    // Collection rules
+    match /organizations/{orgId} {
+      allow get: if isValidId(orgId) && (isOrgMember(orgId) || (isSignedIn() && existing().adminUid == request.auth.uid));
+      allow list: if isSignedIn() && (existing().adminUid == request.auth.uid || isOrgMember(orgId));
+      allow create: if isSignedIn() && isValidId(orgId) && isValidOrganization(incoming())
+        && incoming().adminUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(orgId) && isOrgAdmin(orgId) && isValidOrganization(incoming())
+        && incoming().adminUid == existing().adminUid
+        && incoming().orgCode == existing().orgCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'whitelistMode', 'allowedDomains', 'defaultPomodoroMinutes',
+          'defaultBreakMinutes', 'strictLockDefault', 'blockedMessage', 'seeded', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /orgCodes/{orgCode} {
+      allow get: if isSignedIn() && isValidId(orgCode);
+      allow list: if false;
+      allow create: if isSignedIn() && isValidId(orgCode) && isValidOrgCodeLookup(incoming())
+        && incoming().adminUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && getAfter(/databases/$(database)/documents/organizations/$(incoming().orgId)).data.adminUid == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(orgCode) && isOrgAdmin(existing().orgId)
+        && isValidOrgCodeLookup(incoming())
+        && incoming().orgId == existing().orgId
+        && incoming().adminUid == existing().adminUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name']);
+      allow delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isOrgAdmin(existing().orgId));
+      allow list: if isSignedIn() && (existing().uid == request.auth.uid || isOrgAdmin(existing().orgId));
+      allow create: if isSignedIn() && isValidId(userId) && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          // Bootstrap: first admin creating org + own user profile atomically
+          (incoming().uid == request.auth.uid && incoming().role == 'admin'
+            && getAfter(/databases/$(database)/documents/organizations/$(incoming().orgId)).data.adminUid == request.auth.uid)
+          ||
+          // Provisioning: active org admin creating a member in their org
+          (isOrgAdmin(incoming().orgId) && exists(/databases/$(database)/documents/organizations/$(incoming().orgId)))
+        );
+      allow update: if isValidId(userId) && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().orgId == existing().orgId
+        && incoming().orgCode == existing().orgCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Admin updating member group, role, status, or profile info
+          (isOrgAdmin(existing().orgId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'groupId', 'name', 'memberId', 'role', 'status', 'online', 'updatedAt'
+          ]))
+          ||
+          // Action 2: Active user updating own focus streak / session counters & presence
+          (isOwner(userId) && isActiveCaller() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'online', 'streakDays', 'totalFocusMinutes', 'sessionsCompleted', 'lastFocusDate', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(userId) && isOrgAdmin(existing().orgId) && userId != request.auth.uid;
+    }
+
+    match /groups/{groupId} {
+      allow get: if isValidId(groupId) && isOrgMember(existing().orgId);
+      allow list: if isOrgMember(existing().orgId);
+      allow create: if isValidId(groupId) && isValidGroup(incoming())
+        && isOrgAdmin(incoming().orgId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/organizations/$(incoming().orgId));
+      allow update: if isValidId(groupId) && isValidGroup(incoming())
+        && isOrgAdmin(existing().orgId)
+        && incoming().orgId == existing().orgId
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'location', 'description', 'updatedAt']);
+      allow delete: if isValidId(groupId) && isOrgAdmin(existing().orgId);
+    }
+
+    match /rules/{ruleId} {
+      allow get: if isValidId(ruleId) && isOrgMember(existing().orgId);
+      allow list: if isOrgMember(existing().orgId);
+      allow create: if isValidId(ruleId) && isValidBlockRule(incoming())
+        && isOrgAdmin(incoming().orgId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/organizations/$(incoming().orgId));
+      allow update: if isValidId(ruleId) && isValidBlockRule(incoming())
+        && isOrgAdmin(existing().orgId)
+        && incoming().orgId == existing().orgId
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['groupId', 'type', 'value', 'mode', 'enabled', 'updatedAt']);
+      allow delete: if isValidId(ruleId) && isOrgAdmin(existing().orgId);
+    }
+
+    match /schedules/{scheduleId} {
+      allow get: if isValidId(scheduleId) && isOrgMember(existing().orgId);
+      allow list: if isOrgMember(existing().orgId);
+      allow create: if isValidId(scheduleId) && isValidSchedule(incoming())
+        && isOrgAdmin(incoming().orgId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/organizations/$(incoming().orgId));
+      allow update: if isValidId(scheduleId) && isValidSchedule(incoming())
+        && isOrgAdmin(existing().orgId)
+        && incoming().orgId == existing().orgId
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['groupId', 'name', 'days', 'startTime', 'endTime', 'strictLock', 'enabled', 'updatedAt']);
+      allow delete: if isValidId(scheduleId) && isOrgAdmin(existing().orgId);
+    }
+
+    match /sessions/{sessionId} {
+      allow get: if isValidId(sessionId) && isOrgMember(existing().orgId);
+      allow list: if isOrgMember(existing().orgId);
+      allow create: if isValidId(sessionId) && isValidLabSession(incoming())
+        && isOrgAdmin(incoming().orgId)
+        && incoming().startedBy == request.auth.uid
+        && incoming().status == 'active'
+        && incoming().startedAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/organizations/$(incoming().orgId));
+      allow update: if isValidId(sessionId) && isValidLabSession(incoming())
+        && isOrgAdmin(existing().orgId)
+        && incoming().orgId == existing().orgId
+        && incoming().startedBy == existing().startedBy
+        && incoming().startedAt == existing().startedAt
+        && incoming().updatedAt == request.time
+        // Terminal state & Strict Lock enforcement:
+        // Only active sessions can transition to ended; if strictLock is true, cannot end early before endsAt
+        && existing().status == 'active'
+        && incoming().status == 'ended'
+        && (existing().strictLock == false || request.time >= existing().endsAt)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'endedAt', 'updatedAt']);
+      allow delete: if isValidId(sessionId) && isOrgAdmin(existing().orgId) && existing().status == 'ended';
+    }
+
+    match /blockLogs/{logId} {
+      allow get: if isValidId(logId) && (isOrgAdmin(existing().orgId) || (isOrgMember(existing().orgId) && existing().userId == request.auth.uid));
+      allow list: if isOrgAdmin(existing().orgId) || (isOrgMember(existing().orgId) && existing().userId == request.auth.uid);
+      allow create: if isValidId(logId) && isValidBlockLog(incoming())
+        && isOrgMember(incoming().orgId)
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/organizations/$(incoming().orgId));
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    match /unblockRequests/{requestId} {
+      allow get: if isValidId(requestId) && (isOrgAdmin(existing().orgId) || (isOrgMember(existing().orgId) && existing().userId == request.auth.uid));
+      allow list: if isOrgAdmin(existing().orgId) || (isOrgMember(existing().orgId) && existing().userId == request.auth.uid);
+      allow create: if isValidId(requestId) && isValidUnblockRequest(incoming())
+        && isOrgMember(incoming().orgId)
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().reviewedBy == ''
+        && incoming().reviewNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/organizations/$(incoming().orgId));
+      allow update: if isValidId(requestId) && isValidUnblockRequest(incoming())
+        && isOrgAdmin(existing().orgId)
+        && existing().status == 'pending'
+        && incoming().status in ['approved', 'denied']
+        && incoming().reviewedBy == request.auth.uid
+        && incoming().orgId == existing().orgId
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewNote', 'updatedAt']);
+      allow delete: if isValidId(requestId) && isOrgAdmin(existing().orgId);
+    }
+
+    match /auditLogs/{auditId} {
+      allow get: if isValidId(auditId) && isOrgAdmin(existing().orgId);
+      allow list: if isOrgAdmin(existing().orgId);
+      allow create: if isValidId(auditId) && isValidAuditLog(incoming())
+        && isOrgAdmin(incoming().orgId)
+        && incoming().actorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/organizations/$(incoming().orgId));
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId) && isOrgMember(existing().orgId);
+      allow list: if isOrgMember(existing().orgId);
+      allow create: if isValidId(announcementId) && isValidAnnouncement(incoming())
+        && isOrgAdmin(incoming().orgId)
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/organizations/$(incoming().orgId));
+      allow update: if false;
+      allow delete: if isValidId(announcementId) && isOrgAdmin(existing().orgId);
+    }
+
+    match /focusLogs/{logId} {
+      allow get: if isValidId(logId) && (isOrgAdmin(existing().orgId) || (isOrgMember(existing().orgId) && existing().userId == request.auth.uid));
+      allow list: if isOrgAdmin(existing().orgId) || (isOrgMember(existing().orgId) && existing().userId == request.auth.uid);
+      allow create: if isValidId(logId) && isValidFocusLog(incoming())
+        && isOrgMember(incoming().orgId)
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/organizations/$(incoming().orgId));
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

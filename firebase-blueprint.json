@@ -1,0 +1,274 @@
+{
+  "entities": {
+    "Organization": {
+      "title": "Organization",
+      "description": "An office workspace or school computer lab tenant with its unique org code and policy defaults.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "orgCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9-]+$" },
+        "adminUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orgType": { "type": "string", "enum": ["college", "office"] },
+        "location": { "type": "string", "maxLength": 120 },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "whitelistMode": { "type": "boolean" },
+        "allowedDomains": { "type": "array", "description": "Max 50 allowed domains when whitelistMode is enabled." },
+        "defaultPomodoroMinutes": { "type": "number" },
+        "defaultBreakMinutes": { "type": "number" },
+        "strictLockDefault": { "type": "boolean" },
+        "blockedMessage": { "type": "string", "maxLength": 280 },
+        "seeded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "orgCode", "adminUid", "whitelistMode", "allowedDomains", "defaultPomodoroMinutes", "defaultBreakMinutes", "strictLockDefault", "blockedMessage", "seeded", "createdAt", "updatedAt"]
+    },
+    "OrgCodeLookup": {
+      "title": "OrgCodeLookup",
+      "description": "Public-safe lookup mapping a unique organization code to its orgId and display name without PII.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "adminUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "adminUid", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "An Admin (teacher/IT manager) or User (student/employee) belonging to an organization and optional group.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "orgCode": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 80 },
+        "memberId": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "status": { "type": "string", "enum": ["active", "deactivated"] },
+        "online": { "type": "boolean" },
+        "streakDays": { "type": "number" },
+        "totalFocusMinutes": { "type": "number" },
+        "sessionsCompleted": { "type": "number" },
+        "lastFocusDate": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "orgId", "orgCode", "groupId", "name", "memberId", "email", "role", "status", "online", "streakDays", "totalFocusMinutes", "sessionsCompleted", "lastFocusDate", "createdAt", "updatedAt"]
+    },
+    "Group": {
+      "title": "Group",
+      "description": "A student computer lab or office department group.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 },
+        "kind": { "type": "string", "enum": ["lab", "team"] },
+        "capacity": { "type": "number" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "location", "description", "createdBy", "createdAt", "updatedAt"]
+    },
+    "BlockRule": {
+      "title": "BlockRule",
+      "description": "A URL, category, keyword, or whitelist allow/block rule assigned to a group or all groups.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["website", "category", "keyword", "whitelist"] },
+        "value": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "domains": { "type": "array", "description": "Optional max 50 domains/keywords attached to the rule." },
+        "mode": { "type": "string", "enum": ["block", "allow"] },
+        "enabled": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "groupId", "type", "value", "mode", "enabled", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Schedule": {
+      "title": "Schedule",
+      "description": "Recurring day and IST time window applying enforcement and optional strict lock to a group.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "days": { "type": "array", "description": "Array of day numbers 0..6 (max 7)." },
+        "startTime": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "endTime": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "strictLock": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "groupId", "name", "days", "startTime", "endTime", "strictLock", "enabled", "createdBy", "createdAt", "updatedAt"]
+    },
+    "LabSession": {
+      "title": "LabSession",
+      "description": "An active, scheduled, or completed timed lab/focus session for a group with optional Strict Lock.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "durationMinutes": { "type": "number" },
+        "strictLock": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "scheduled", "completed", "ended"] },
+        "startedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "endsAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "groupId", "title", "durationMinutes", "strictLock", "status", "startedBy", "startedAt", "endsAt", "endedAt", "updatedAt"]
+    },
+    "BlockLog": {
+      "title": "BlockLog",
+      "description": "Recorded blocked navigation or distraction attempt from extension or web portal.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "domain": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ruleLabel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "source": { "type": "string", "enum": ["extension", "web"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "groupId", "userId", "userName", "url", "domain", "ruleLabel", "source", "createdAt"]
+    },
+    "UnblockRequest": {
+      "title": "UnblockRequest",
+      "description": "A student or employee request asking an admin to unblock a domain.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "domain": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "reason": { "type": "string", "minLength": 4, "maxLength": 320 },
+        "status": { "type": "string", "enum": ["pending", "approved", "denied"] },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "reviewNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "groupId", "userId", "userName", "domain", "reason", "status", "reviewedBy", "reviewNote", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit record of administrative actions inside an organization.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "targetLabel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "details": { "type": "string", "maxLength": 280 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "actorId", "actorName", "action", "targetType", "targetLabel", "details", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "An announcement broadcast by an admin to a group or the entire organization.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "priority": { "type": "string", "enum": ["normal", "important"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "groupId", "title", "message", "priority", "authorId", "authorName", "createdAt"]
+    },
+    "FocusLog": {
+      "title": "FocusLog",
+      "description": "A completed Pomodoro or structured study/work focus session logged by a user.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "durationMinutes": { "type": "number" },
+        "mode": { "type": "string", "enum": ["pomodoro", "deep_study", "sprint"] },
+        "strictLocked": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "groupId", "userId", "userName", "durationMinutes", "mode", "strictLocked", "completed", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Organization workspace settings, whitelist configuration, and org code."
+    },
+    "/orgCodes/{orgCode}": {
+      "schema": { "$ref": "#/entities/OrgCodeLookup" },
+      "description": "Lookup index mapping an orgCode to orgId without exposing user PII."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Organization users (admin and user roles) with group assignment and stats."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/Group" },
+      "description": "Computer labs and office groups within an organization."
+    },
+    "/rules/{ruleId}": {
+      "schema": { "$ref": "#/entities/BlockRule" },
+      "description": "Website, category, keyword, and whitelist block/allow rules."
+    },
+    "/schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/Schedule" },
+      "description": "Scheduled focus windows by day and IST time per group."
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/LabSession" },
+      "description": "Active and historical lab sessions with Strict Lock state."
+    },
+    "/blockLogs/{logId}": {
+      "schema": { "$ref": "#/entities/BlockLog" },
+      "description": "Blocked site attempt logs from Chrome extension and web portal."
+    },
+    "/unblockRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/UnblockRequest" },
+      "description": "Student and employee unblock requests with admin approval workflow."
+    },
+    "/auditLogs/{auditId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit trail of admin configuration and moderation actions."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Group and org-wide announcements posted by admins."
+    },
+    "/focusLogs/{logId}": {
+      "schema": { "$ref": "#/entities/FocusLog" },
+      "description": "Completed Pomodoro and focus timer session logs."
+    }
+  }
+}

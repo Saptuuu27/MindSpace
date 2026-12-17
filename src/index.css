@@ -1,39 +1,21 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-serif: "Playfair Display", Georgia, Cambria, serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-
-  --color-sand: #DAD3C3;
-  --color-sand-light: #E8E2D5;
-  --color-sand-dark: #C8C0AE;
-  --color-topbar: #C8CFD6;
-  --color-crimson: #750D12;
-  --color-crimson-dark: #5A080C;
-  --color-crimson-soft: #8E1B20;
-  --color-frost: #D3DAE2;
-  --color-frost-hover: #E1E6EC;
-  --color-ink: #111317;
-  --color-navy: #162238;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
   }
 
-  body {
-    background-color: #DAD3C3;
-    background-image:
-      radial-gradient(circle at 12% 10%, rgba(255, 252, 245, 0.55) 0%, rgba(255, 252, 245, 0) 42%),
-      radial-gradient(circle at 88% 22%, rgba(117, 13, 18, 0.08) 0%, rgba(117, 13, 18, 0) 38%),
-      radial-gradient(circle at 50% 88%, rgba(200, 207, 214, 0.38) 0%, rgba(200, 207, 214, 0) 48%);
-    background-attachment: fixed;
-  }
-
-  h1, h2, .font-display {
+  h1, h2, .font-display, .font-editorial {
     font-family: var(--font-serif);
   }
 }
@@ -42,75 +24,38 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile Glass Surface System */
-.glass-topbar {
-  background: rgba(200, 207, 214, 0.78);
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 6px 24px -12px rgba(20, 33, 61, 0.16);
+.ms-parchment-bg {
+  background: radial-gradient(circle at top left, #DFD6C1 0%, #D5CBB4 52%, #C9BEA4 100%);
 }
 
-.glass-mobile-dock {
-  background: rgba(200, 207, 214, 0.86);
-  backdrop-filter: blur(20px) saturate(145%);
-  -webkit-backdrop-filter: blur(20px) saturate(145%);
-  border-top: 1px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 -8px 28px -12px rgba(20, 33, 61, 0.18);
+.dark .ms-parchment-bg {
+  background: radial-gradient(circle at top left, #221818 0%, #161010 55%, #110C0C 100%);
 }
 
-.glass-crimson {
-  background: linear-gradient(155deg, rgba(130, 17, 23, 0.95) 0%, rgba(117, 13, 18, 0.93) 55%, rgba(92, 9, 13, 0.96) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow:
-    0 24px 52px -22px rgba(72, 6, 10, 0.48),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+.ms-glass-card {
+  background: rgba(242, 238, 229, 0.86);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(136, 123, 98, 0.34);
+  box-shadow: 0 12px 32px -18px rgba(42, 22, 18, 0.22);
 }
 
-.glass-sand {
-  background: rgba(240, 235, 224, 0.7);
-  backdrop-filter: blur(14px) saturate(120%);
-  -webkit-backdrop-filter: blur(14px) saturate(120%);
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  box-shadow:
-    0 12px 32px -16px rgba(28, 25, 20, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+.dark .ms-glass-card {
+  background: rgba(34, 26, 26, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(114, 83, 79, 0.34);
+  box-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.55);
 }
 
-.glass-frost-card {
-  background: linear-gradient(180deg, rgba(226, 232, 239, 0.94) 0%, rgba(211, 218, 226, 0.88) 100%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.68);
-  box-shadow:
-    0 14px 30px -14px rgba(15, 5, 6, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+.ms-crimson-panel {
+  background: linear-gradient(160deg, #790E12 0%, #68090C 100%);
+  border: 1px solid rgba(255, 228, 214, 0.16);
+  box-shadow: 0 20px 44px -20px rgba(68, 5, 7, 0.65);
 }
 
-.glass-frost-control {
-  background: rgba(215, 222, 230, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.58);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
-}
-
-/* Custom subtle scrollbar for horizontal schedule strip */
-.schedule-scroll::-webkit-scrollbar {
-  height: 6px;
-}
-.schedule-scroll::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 9999px;
-}
-.schedule-scroll::-webkit-scrollbar-thumb {
-  background: rgba(211, 218, 226, 0.48);
-  border-radius: 9999px;
-}
-.schedule-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(211, 218, 226, 0.78);
+.dark .ms-crimson-panel {
+  background: linear-gradient(160deg, #6E0D11 0%, #4E070A 100%);
+  border: 1px solid rgba(240, 198, 186, 0.16);
+  box-shadow: 0 22px 48px -20px rgba(0, 0, 0, 0.72);
 }
 
 @media (prefers-reduced-motion: reduce) {

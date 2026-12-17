@@ -1,0 +1,3090 @@
+{
+ "organizations": [
+  {
+   "id": "org_kgit",
+   "name": "Kolkata Institute of Technology & Management",
+   "type": "college",
+   "location": "Kolkata, West Bengal",
+   "orgCode": "KGIT24",
+   "timezone": "Asia/Kolkata"
+  },
+  {
+   "id": "org_pcet",
+   "name": "Pune College of Engineering & Technology",
+   "type": "college",
+   "location": "Pune, Maharashtra",
+   "orgCode": "PCET24",
+   "timezone": "Asia/Kolkata"
+  },
+  {
+   "id": "org_svuc",
+   "name": "Sri Venkateswara University College of Computing",
+   "type": "college",
+   "location": "Hyderabad, Telangana",
+   "orgCode": "SVUC24",
+   "timezone": "Asia/Kolkata"
+  },
+  {
+   "id": "org_nova",
+   "name": "NovaTech Solutions Pvt. Ltd.",
+   "type": "office",
+   "location": "Bengaluru, Karnataka",
+   "orgCode": "NOVA24",
+   "timezone": "Asia/Kolkata"
+  },
+  {
+   "id": "org_bharat",
+   "name": "Bharat Finserv Services Ltd.",
+   "type": "office",
+   "location": "Mumbai, Maharashtra",
+   "orgCode": "BFIN24",
+   "timezone": "Asia/Kolkata"
+  },
+  {
+   "id": "org_gcs",
+   "name": "Gurugram Cloud Systems (GCS)",
+   "type": "office",
+   "location": "Gurugram, Haryana",
+   "orgCode": "GCS24",
+   "timezone": "Asia/Kolkata"
+  }
+ ],
+ "groups": [
+  {
+   "id": "grp_kgit_cse_a",
+   "orgId": "org_kgit",
+   "name": "CSE 3rd Year – Lab 1 (Section A)",
+   "kind": "lab",
+   "capacity": 34
+  },
+  {
+   "id": "grp_kgit_ece",
+   "orgId": "org_kgit",
+   "name": "ECE 2nd Year – Electronics Lab",
+   "kind": "lab",
+   "capacity": 28
+  },
+  {
+   "id": "grp_pcet_it",
+   "orgId": "org_pcet",
+   "name": "IT 2nd Year – Programming Lab",
+   "kind": "lab",
+   "capacity": 40
+  },
+  {
+   "id": "grp_pcet_mech",
+   "orgId": "org_pcet",
+   "name": "Mechanical – CAD/CAM Lab",
+   "kind": "lab",
+   "capacity": 24
+  },
+  {
+   "id": "grp_svuc_mca",
+   "orgId": "org_svuc",
+   "name": "MCA 1st Year – Computer Lab 2",
+   "kind": "lab",
+   "capacity": 30
+  },
+  {
+   "id": "grp_svuc_bsc",
+   "orgId": "org_svuc",
+   "name": "B.Sc Data Science – Lab 4",
+   "kind": "lab",
+   "capacity": 36
+  },
+  {
+   "id": "grp_nova_eng",
+   "orgId": "org_nova",
+   "name": "Engineering – Backend Team",
+   "kind": "team",
+   "capacity": 18
+  },
+  {
+   "id": "grp_nova_qa",
+   "orgId": "org_nova",
+   "name": "QA & Testing Team",
+   "kind": "team",
+   "capacity": 10
+  },
+  {
+   "id": "grp_bfin_ops",
+   "orgId": "org_bharat",
+   "name": "Loan Processing Desk",
+   "kind": "team",
+   "capacity": 22
+  },
+  {
+   "id": "grp_bfin_support",
+   "orgId": "org_bharat",
+   "name": "Customer Support – Day Shift",
+   "kind": "team",
+   "capacity": 26
+  },
+  {
+   "id": "grp_gcs_dev",
+   "orgId": "org_gcs",
+   "name": "Cloud DevOps Team",
+   "kind": "team",
+   "capacity": 14
+  },
+  {
+   "id": "grp_gcs_hr",
+   "orgId": "org_gcs",
+   "name": "HR & Admin",
+   "kind": "team",
+   "capacity": 8
+  }
+ ],
+ "users": [
+  {
+   "id": "usr_a1",
+   "orgId": "org_kgit",
+   "groupId": null,
+   "name": "Dr. Subhajit Banerjee",
+   "title": "Lab In-charge",
+   "role": "admin",
+   "email": "banerjee.usr_a1@kitm.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_a2",
+   "orgId": "org_pcet",
+   "groupId": null,
+   "name": "Prof. Meenal Kulkarni",
+   "title": "HOD, IT Dept.",
+   "role": "admin",
+   "email": "kulkarni.usr_a2@pcet.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_a3",
+   "orgId": "org_svuc",
+   "groupId": null,
+   "name": "Dr. Ramesh Reddy",
+   "title": "Lab Coordinator",
+   "role": "admin",
+   "email": "reddy.usr_a3@svucc.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_a4",
+   "orgId": "org_nova",
+   "groupId": null,
+   "name": "Ananya Krishnamurthy",
+   "title": "IT Manager",
+   "role": "admin",
+   "email": "krishnamurthy.usr_a4@novatech.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_a5",
+   "orgId": "org_bharat",
+   "groupId": null,
+   "name": "Rajiv Malhotra",
+   "title": "Head of Operations",
+   "role": "admin",
+   "email": "malhotra.usr_a5@bharatfin.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_a6",
+   "orgId": "org_gcs",
+   "groupId": null,
+   "name": "Priyanka Sharma",
+   "title": "IT & Security Lead",
+   "role": "admin",
+   "email": "sharma.usr_a6@gcs.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_001",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "name": "Arindam Das",
+   "title": "Student",
+   "role": "user",
+   "loginId": "CSE22-014",
+   "email": "arindam.cse22014@kitm.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_002",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "name": "Sneha Mukherjee",
+   "title": "Student",
+   "role": "user",
+   "loginId": "CSE22-027",
+   "email": "sneha.cse22027@kitm.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_003",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "name": "Rohit Chatterjee",
+   "title": "Student",
+   "role": "user",
+   "loginId": "CSE22-031",
+   "email": "rohit.cse22031@kitm.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_004",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "name": "Tanushree Ghosh",
+   "title": "Student",
+   "role": "user",
+   "loginId": "CSE22-045",
+   "email": "tanushree.cse22045@kitm.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_005",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "name": "Debojyoti Sarkar",
+   "title": "Student",
+   "role": "user",
+   "loginId": "CSE22-052",
+   "email": "debojyoti.cse22052@kitm.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_006",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_ece",
+   "name": "Soumya Dutta",
+   "title": "Student",
+   "role": "user",
+   "loginId": "ECE23-008",
+   "email": "soumya.ece23008@kitm.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_007",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_ece",
+   "name": "Ishita Bhattacharya",
+   "title": "Student",
+   "role": "user",
+   "loginId": "ECE23-019",
+   "email": "ishita.ece23019@kitm.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_008",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_ece",
+   "name": "Abhijit Roy",
+   "title": "Student",
+   "role": "user",
+   "loginId": "ECE23-033",
+   "email": "abhijit.ece23033@kitm.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_009",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_ece",
+   "name": "Payel Sen",
+   "title": "Student",
+   "role": "user",
+   "loginId": "ECE23-041",
+   "email": "payel.ece23041@kitm.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_010",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "name": "Omkar Deshmukh",
+   "title": "Student",
+   "role": "user",
+   "loginId": "IT23-102",
+   "email": "omkar.it23102@pcet.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_011",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "name": "Rutuja Patil",
+   "title": "Student",
+   "role": "user",
+   "loginId": "IT23-118",
+   "email": "rutuja.it23118@pcet.example.in",
+   "status": "inactive"
+  },
+  {
+   "id": "usr_012",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "name": "Siddharth Joshi",
+   "title": "Student",
+   "role": "user",
+   "loginId": "IT23-124",
+   "email": "siddharth.it23124@pcet.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_013",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "name": "Pratiksha Jadhav",
+   "title": "Student",
+   "role": "user",
+   "loginId": "IT23-137",
+   "email": "pratiksha.it23137@pcet.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_014",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "name": "Aniket Shinde",
+   "title": "Student",
+   "role": "user",
+   "loginId": "IT23-149",
+   "email": "aniket.it23149@pcet.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_015",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_mech",
+   "name": "Vaibhav Gaikwad",
+   "title": "Student",
+   "role": "user",
+   "loginId": "ME23-021",
+   "email": "vaibhav.me23021@pcet.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_016",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_mech",
+   "name": "Shruti Kamble",
+   "title": "Student",
+   "role": "user",
+   "loginId": "ME23-034",
+   "email": "shruti.me23034@pcet.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_017",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_mech",
+   "name": "Nikhil More",
+   "title": "Student",
+   "role": "user",
+   "loginId": "ME23-047",
+   "email": "nikhil.me23047@pcet.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_018",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_mca",
+   "name": "Sai Teja Vemula",
+   "title": "Student",
+   "role": "user",
+   "loginId": "MCA24-006",
+   "email": "sai.mca24006@svucc.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_019",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_mca",
+   "name": "Lakshmi Prasanna",
+   "title": "Student",
+   "role": "user",
+   "loginId": "MCA24-015",
+   "email": "lakshmi.mca24015@svucc.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_020",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_mca",
+   "name": "Harsha Vardhan",
+   "title": "Student",
+   "role": "user",
+   "loginId": "MCA24-022",
+   "email": "harsha.mca24022@svucc.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_021",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_mca",
+   "name": "Divya Chowdary",
+   "title": "Student",
+   "role": "user",
+   "loginId": "MCA24-029",
+   "email": "divya.mca24029@svucc.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_022",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_mca",
+   "name": "Karthik Naidu",
+   "title": "Student",
+   "role": "user",
+   "loginId": "MCA24-038",
+   "email": "karthik.mca24038@svucc.example.in",
+   "status": "inactive"
+  },
+  {
+   "id": "usr_023",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_bsc",
+   "name": "Bhavana Rao",
+   "title": "Student",
+   "role": "user",
+   "loginId": "DS24-011",
+   "email": "bhavana.ds24011@svucc.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_024",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_bsc",
+   "name": "Praneeth Kumar",
+   "title": "Student",
+   "role": "user",
+   "loginId": "DS24-020",
+   "email": "praneeth.ds24020@svucc.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_025",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_bsc",
+   "name": "Sravani Goud",
+   "title": "Student",
+   "role": "user",
+   "loginId": "DS24-033",
+   "email": "sravani.ds24033@svucc.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_026",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_eng",
+   "name": "Vikram Hegde",
+   "title": "Senior Software Engineer",
+   "role": "user",
+   "loginId": "NT-1042",
+   "email": "vikram.nt1042@novatech.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_027",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_eng",
+   "name": "Deepa Nair",
+   "title": "Software Engineer",
+   "role": "user",
+   "loginId": "NT-1087",
+   "email": "deepa.nt1087@novatech.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_028",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_eng",
+   "name": "Arjun Gowda",
+   "title": "Software Engineer",
+   "role": "user",
+   "loginId": "NT-1115",
+   "email": "arjun.nt1115@novatech.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_029",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_eng",
+   "name": "Shalini Iyer",
+   "title": "Tech Lead",
+   "role": "user",
+   "loginId": "NT-1021",
+   "email": "shalini.nt1021@novatech.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_030",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_qa",
+   "name": "Manjunath Shetty",
+   "title": "QA Engineer",
+   "role": "user",
+   "loginId": "NT-1133",
+   "email": "manjunath.nt1133@novatech.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_031",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_qa",
+   "name": "Kavya Reddy",
+   "title": "QA Analyst",
+   "role": "user",
+   "loginId": "NT-1148",
+   "email": "kavya.nt1148@novatech.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_032",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_qa",
+   "name": "Rahul Bhat",
+   "title": "Automation Tester",
+   "role": "user",
+   "loginId": "NT-1160",
+   "email": "rahul.nt1160@novatech.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_033",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_ops",
+   "name": "Nilesh Gawde",
+   "title": "Loan Officer",
+   "role": "user",
+   "loginId": "BF-3011",
+   "email": "nilesh.bf3011@bharatfin.example.in",
+   "status": "inactive"
+  },
+  {
+   "id": "usr_034",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_ops",
+   "name": "Pooja Sawant",
+   "title": "Credit Analyst",
+   "role": "user",
+   "loginId": "BF-3026",
+   "email": "pooja.bf3026@bharatfin.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_035",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_ops",
+   "name": "Amit Tiwari",
+   "title": "Documentation Executive",
+   "role": "user",
+   "loginId": "BF-3040",
+   "email": "amit.bf3040@bharatfin.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_036",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_ops",
+   "name": "Farhan Shaikh",
+   "title": "Underwriter",
+   "role": "user",
+   "loginId": "BF-3052",
+   "email": "farhan.bf3052@bharatfin.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_037",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_support",
+   "name": "Sunita Pawar",
+   "title": "Support Executive",
+   "role": "user",
+   "loginId": "BF-4007",
+   "email": "sunita.bf4007@bharatfin.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_038",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_support",
+   "name": "Kiran Desai",
+   "title": "Support Executive",
+   "role": "user",
+   "loginId": "BF-4019",
+   "email": "kiran.bf4019@bharatfin.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_039",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_support",
+   "name": "Mohit Agarwal",
+   "title": "Team Lead",
+   "role": "user",
+   "loginId": "BF-4003",
+   "email": "mohit.bf4003@bharatfin.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_040",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_support",
+   "name": "Neha Kulkarni",
+   "title": "Support Executive",
+   "role": "user",
+   "loginId": "BF-4031",
+   "email": "neha.bf4031@bharatfin.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_041",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_dev",
+   "name": "Aditya Chauhan",
+   "title": "DevOps Engineer",
+   "role": "user",
+   "loginId": "GCS-211",
+   "email": "aditya.gcs211@gcs.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_042",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_dev",
+   "name": "Ritika Yadav",
+   "title": "Cloud Engineer",
+   "role": "user",
+   "loginId": "GCS-226",
+   "email": "ritika.gcs226@gcs.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_043",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_dev",
+   "name": "Gaurav Mehra",
+   "title": "SRE",
+   "role": "user",
+   "loginId": "GCS-238",
+   "email": "gaurav.gcs238@gcs.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_044",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_dev",
+   "name": "Simran Kaur",
+   "title": "DevOps Engineer",
+   "role": "user",
+   "loginId": "GCS-244",
+   "email": "simran.gcs244@gcs.example.in",
+   "status": "inactive"
+  },
+  {
+   "id": "usr_045",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_hr",
+   "name": "Pallavi Saxena",
+   "title": "HR Executive",
+   "role": "user",
+   "loginId": "GCS-108",
+   "email": "pallavi.gcs108@gcs.example.in",
+   "status": "active"
+  },
+  {
+   "id": "usr_046",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_hr",
+   "name": "Varun Khanna",
+   "title": "Admin Officer",
+   "role": "user",
+   "loginId": "GCS-115",
+   "email": "varun.gcs115@gcs.example.in",
+   "status": "active"
+  }
+ ],
+ "rules": [
+  {
+   "id": "rule_001",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "type": "category",
+   "category": "Social Media",
+   "domains": [
+    "instagram.com",
+    "facebook.com",
+    "x.com",
+    "snapchat.com",
+    "sharechat.com",
+    "web.whatsapp.com",
+    "telegram.org"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_002",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "type": "category",
+   "category": "Video & Streaming",
+   "domains": [
+    "youtube.com",
+    "hotstar.com",
+    "jiocinema.com",
+    "netflix.com",
+    "primevideo.com",
+    "mxplayer.in",
+    "sonyliv.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_003",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "type": "category",
+   "category": "Games",
+   "domains": [
+    "miniclip.com",
+    "poki.com",
+    "chess.com",
+    "y8.com",
+    "roblox.com",
+    "bgmi.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_004",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "type": "category",
+   "category": "Shopping & Food",
+   "domains": [
+    "flipkart.com",
+    "amazon.in",
+    "myntra.com",
+    "meesho.com",
+    "zomato.com",
+    "swiggy.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_005",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "type": "category",
+   "category": "AI Chat Tools",
+   "domains": [
+    "chatgpt.com",
+    "gemini.google.com",
+    "perplexity.ai"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_006",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "type": "category",
+   "category": "Cricket & Entertainment",
+   "domains": [
+    "cricbuzz.com",
+    "espncricinfo.com",
+    "iplt20.com",
+    "bookmyshow.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_007",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "type": "whitelist",
+   "category": "Allowed Work/Study Sites",
+   "domains": [
+    "nptel.ac.in",
+    "swayam.gov.in",
+    "geeksforgeeks.org",
+    "w3schools.com",
+    "github.com",
+    "stackoverflow.com",
+    "leetcode.com",
+    "codechef.com",
+    "vtu.ac.in",
+    "wbut.ac.in",
+    "onlinegdb.com"
+   ],
+   "action": "allow",
+   "active": true
+  },
+  {
+   "id": "rule_008",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "type": "keyword",
+   "category": "Keywords",
+   "domains": [
+    "free movies",
+    "ipl live",
+    "betting",
+    "dream11",
+    "download mod apk"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_009",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_ece",
+   "type": "category",
+   "category": "Social Media",
+   "domains": [
+    "instagram.com",
+    "facebook.com",
+    "x.com",
+    "snapchat.com",
+    "sharechat.com",
+    "web.whatsapp.com",
+    "telegram.org"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_010",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_ece",
+   "type": "category",
+   "category": "Video & Streaming",
+   "domains": [
+    "youtube.com",
+    "hotstar.com",
+    "jiocinema.com",
+    "netflix.com",
+    "primevideo.com",
+    "mxplayer.in",
+    "sonyliv.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_011",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_ece",
+   "type": "category",
+   "category": "Games",
+   "domains": [
+    "miniclip.com",
+    "poki.com",
+    "chess.com",
+    "y8.com",
+    "roblox.com",
+    "bgmi.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_012",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_ece",
+   "type": "category",
+   "category": "Shopping & Food",
+   "domains": [
+    "flipkart.com",
+    "amazon.in",
+    "myntra.com",
+    "meesho.com",
+    "zomato.com",
+    "swiggy.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_013",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_ece",
+   "type": "category",
+   "category": "AI Chat Tools",
+   "domains": [
+    "chatgpt.com",
+    "gemini.google.com",
+    "perplexity.ai"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_014",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_ece",
+   "type": "category",
+   "category": "Cricket & Entertainment",
+   "domains": [
+    "cricbuzz.com",
+    "espncricinfo.com",
+    "iplt20.com",
+    "bookmyshow.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_015",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_ece",
+   "type": "whitelist",
+   "category": "Allowed Work/Study Sites",
+   "domains": [
+    "nptel.ac.in",
+    "swayam.gov.in",
+    "geeksforgeeks.org",
+    "w3schools.com",
+    "github.com",
+    "stackoverflow.com",
+    "leetcode.com",
+    "codechef.com",
+    "vtu.ac.in",
+    "wbut.ac.in",
+    "onlinegdb.com"
+   ],
+   "action": "allow",
+   "active": true
+  },
+  {
+   "id": "rule_016",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_ece",
+   "type": "keyword",
+   "category": "Keywords",
+   "domains": [
+    "free movies",
+    "ipl live",
+    "betting",
+    "dream11",
+    "download mod apk"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_017",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "type": "category",
+   "category": "Social Media",
+   "domains": [
+    "instagram.com",
+    "facebook.com",
+    "x.com",
+    "snapchat.com",
+    "sharechat.com",
+    "web.whatsapp.com",
+    "telegram.org"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_018",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "type": "category",
+   "category": "Video & Streaming",
+   "domains": [
+    "youtube.com",
+    "hotstar.com",
+    "jiocinema.com",
+    "netflix.com",
+    "primevideo.com",
+    "mxplayer.in",
+    "sonyliv.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_019",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "type": "category",
+   "category": "Games",
+   "domains": [
+    "miniclip.com",
+    "poki.com",
+    "chess.com",
+    "y8.com",
+    "roblox.com",
+    "bgmi.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_020",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "type": "category",
+   "category": "Shopping & Food",
+   "domains": [
+    "flipkart.com",
+    "amazon.in",
+    "myntra.com",
+    "meesho.com",
+    "zomato.com",
+    "swiggy.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_021",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "type": "category",
+   "category": "AI Chat Tools",
+   "domains": [
+    "chatgpt.com",
+    "gemini.google.com",
+    "perplexity.ai"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_022",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "type": "category",
+   "category": "Cricket & Entertainment",
+   "domains": [
+    "cricbuzz.com",
+    "espncricinfo.com",
+    "iplt20.com",
+    "bookmyshow.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_023",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "type": "whitelist",
+   "category": "Allowed Work/Study Sites",
+   "domains": [
+    "nptel.ac.in",
+    "swayam.gov.in",
+    "geeksforgeeks.org",
+    "w3schools.com",
+    "github.com",
+    "stackoverflow.com",
+    "leetcode.com",
+    "codechef.com",
+    "vtu.ac.in",
+    "wbut.ac.in",
+    "onlinegdb.com"
+   ],
+   "action": "allow",
+   "active": true
+  },
+  {
+   "id": "rule_024",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "type": "keyword",
+   "category": "Keywords",
+   "domains": [
+    "free movies",
+    "ipl live",
+    "betting",
+    "dream11",
+    "download mod apk"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_025",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_mech",
+   "type": "category",
+   "category": "Social Media",
+   "domains": [
+    "instagram.com",
+    "facebook.com",
+    "x.com",
+    "snapchat.com",
+    "sharechat.com",
+    "web.whatsapp.com",
+    "telegram.org"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_026",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_mech",
+   "type": "category",
+   "category": "Video & Streaming",
+   "domains": [
+    "youtube.com",
+    "hotstar.com",
+    "jiocinema.com",
+    "netflix.com",
+    "primevideo.com",
+    "mxplayer.in",
+    "sonyliv.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_027",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_mech",
+   "type": "category",
+   "category": "Games",
+   "domains": [
+    "miniclip.com",
+    "poki.com",
+    "chess.com",
+    "y8.com",
+    "roblox.com",
+    "bgmi.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_028",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_mech",
+   "type": "category",
+   "category": "Shopping & Food",
+   "domains": [
+    "flipkart.com",
+    "amazon.in",
+    "myntra.com",
+    "meesho.com",
+    "zomato.com",
+    "swiggy.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_029",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_mech",
+   "type": "category",
+   "category": "AI Chat Tools",
+   "domains": [
+    "chatgpt.com",
+    "gemini.google.com",
+    "perplexity.ai"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_030",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_mech",
+   "type": "category",
+   "category": "Cricket & Entertainment",
+   "domains": [
+    "cricbuzz.com",
+    "espncricinfo.com",
+    "iplt20.com",
+    "bookmyshow.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_031",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_mech",
+   "type": "whitelist",
+   "category": "Allowed Work/Study Sites",
+   "domains": [
+    "nptel.ac.in",
+    "swayam.gov.in",
+    "geeksforgeeks.org",
+    "w3schools.com",
+    "github.com",
+    "stackoverflow.com",
+    "leetcode.com",
+    "codechef.com",
+    "vtu.ac.in",
+    "wbut.ac.in",
+    "onlinegdb.com"
+   ],
+   "action": "allow",
+   "active": true
+  },
+  {
+   "id": "rule_032",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_mech",
+   "type": "keyword",
+   "category": "Keywords",
+   "domains": [
+    "free movies",
+    "ipl live",
+    "betting",
+    "dream11",
+    "download mod apk"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_033",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_mca",
+   "type": "category",
+   "category": "Social Media",
+   "domains": [
+    "instagram.com",
+    "facebook.com",
+    "x.com",
+    "snapchat.com",
+    "sharechat.com",
+    "web.whatsapp.com",
+    "telegram.org"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_034",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_mca",
+   "type": "category",
+   "category": "Video & Streaming",
+   "domains": [
+    "youtube.com",
+    "hotstar.com",
+    "jiocinema.com",
+    "netflix.com",
+    "primevideo.com",
+    "mxplayer.in",
+    "sonyliv.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_035",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_mca",
+   "type": "category",
+   "category": "Games",
+   "domains": [
+    "miniclip.com",
+    "poki.com",
+    "chess.com",
+    "y8.com",
+    "roblox.com",
+    "bgmi.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_036",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_mca",
+   "type": "category",
+   "category": "Shopping & Food",
+   "domains": [
+    "flipkart.com",
+    "amazon.in",
+    "myntra.com",
+    "meesho.com",
+    "zomato.com",
+    "swiggy.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_037",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_mca",
+   "type": "category",
+   "category": "AI Chat Tools",
+   "domains": [
+    "chatgpt.com",
+    "gemini.google.com",
+    "perplexity.ai"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_038",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_mca",
+   "type": "category",
+   "category": "Cricket & Entertainment",
+   "domains": [
+    "cricbuzz.com",
+    "espncricinfo.com",
+    "iplt20.com",
+    "bookmyshow.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_039",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_mca",
+   "type": "whitelist",
+   "category": "Allowed Work/Study Sites",
+   "domains": [
+    "nptel.ac.in",
+    "swayam.gov.in",
+    "geeksforgeeks.org",
+    "w3schools.com",
+    "github.com",
+    "stackoverflow.com",
+    "leetcode.com",
+    "codechef.com",
+    "vtu.ac.in",
+    "wbut.ac.in",
+    "onlinegdb.com"
+   ],
+   "action": "allow",
+   "active": true
+  },
+  {
+   "id": "rule_040",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_mca",
+   "type": "keyword",
+   "category": "Keywords",
+   "domains": [
+    "free movies",
+    "ipl live",
+    "betting",
+    "dream11",
+    "download mod apk"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_041",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_bsc",
+   "type": "category",
+   "category": "Social Media",
+   "domains": [
+    "instagram.com",
+    "facebook.com",
+    "x.com",
+    "snapchat.com",
+    "sharechat.com",
+    "web.whatsapp.com",
+    "telegram.org"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_042",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_bsc",
+   "type": "category",
+   "category": "Video & Streaming",
+   "domains": [
+    "youtube.com",
+    "hotstar.com",
+    "jiocinema.com",
+    "netflix.com",
+    "primevideo.com",
+    "mxplayer.in",
+    "sonyliv.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_043",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_bsc",
+   "type": "category",
+   "category": "Games",
+   "domains": [
+    "miniclip.com",
+    "poki.com",
+    "chess.com",
+    "y8.com",
+    "roblox.com",
+    "bgmi.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_044",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_bsc",
+   "type": "category",
+   "category": "Shopping & Food",
+   "domains": [
+    "flipkart.com",
+    "amazon.in",
+    "myntra.com",
+    "meesho.com",
+    "zomato.com",
+    "swiggy.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_045",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_bsc",
+   "type": "category",
+   "category": "AI Chat Tools",
+   "domains": [
+    "chatgpt.com",
+    "gemini.google.com",
+    "perplexity.ai"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_046",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_bsc",
+   "type": "category",
+   "category": "Cricket & Entertainment",
+   "domains": [
+    "cricbuzz.com",
+    "espncricinfo.com",
+    "iplt20.com",
+    "bookmyshow.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_047",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_bsc",
+   "type": "whitelist",
+   "category": "Allowed Work/Study Sites",
+   "domains": [
+    "nptel.ac.in",
+    "swayam.gov.in",
+    "geeksforgeeks.org",
+    "w3schools.com",
+    "github.com",
+    "stackoverflow.com",
+    "leetcode.com",
+    "codechef.com",
+    "vtu.ac.in",
+    "wbut.ac.in",
+    "onlinegdb.com"
+   ],
+   "action": "allow",
+   "active": true
+  },
+  {
+   "id": "rule_048",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_bsc",
+   "type": "keyword",
+   "category": "Keywords",
+   "domains": [
+    "free movies",
+    "ipl live",
+    "betting",
+    "dream11",
+    "download mod apk"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_049",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_eng",
+   "type": "category",
+   "category": "Social Media",
+   "domains": [
+    "instagram.com",
+    "facebook.com",
+    "x.com",
+    "snapchat.com",
+    "sharechat.com",
+    "web.whatsapp.com",
+    "telegram.org"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_050",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_eng",
+   "type": "category",
+   "category": "Video & Streaming",
+   "domains": [
+    "youtube.com",
+    "hotstar.com",
+    "jiocinema.com",
+    "netflix.com",
+    "primevideo.com",
+    "mxplayer.in",
+    "sonyliv.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_051",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_eng",
+   "type": "category",
+   "category": "Games",
+   "domains": [
+    "miniclip.com",
+    "poki.com",
+    "chess.com",
+    "y8.com",
+    "roblox.com",
+    "bgmi.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_052",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_eng",
+   "type": "category",
+   "category": "Shopping & Food",
+   "domains": [
+    "flipkart.com",
+    "amazon.in",
+    "myntra.com",
+    "meesho.com",
+    "zomato.com",
+    "swiggy.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_053",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_eng",
+   "type": "category",
+   "category": "Cricket & Entertainment",
+   "domains": [
+    "cricbuzz.com",
+    "espncricinfo.com",
+    "iplt20.com",
+    "bookmyshow.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_054",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_eng",
+   "type": "whitelist",
+   "category": "Allowed Work/Study Sites",
+   "domains": [
+    "github.com",
+    "stackoverflow.com",
+    "office.com",
+    "zoho.com",
+    "atlassian.net",
+    "slack.com",
+    "teams.microsoft.com",
+    "aws.amazon.com",
+    "gst.gov.in",
+    "incometax.gov.in"
+   ],
+   "action": "allow",
+   "active": true
+  },
+  {
+   "id": "rule_055",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_eng",
+   "type": "keyword",
+   "category": "Keywords",
+   "domains": [
+    "free movies",
+    "ipl live",
+    "betting",
+    "dream11",
+    "download mod apk"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_056",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_qa",
+   "type": "category",
+   "category": "Social Media",
+   "domains": [
+    "instagram.com",
+    "facebook.com",
+    "x.com",
+    "snapchat.com",
+    "sharechat.com",
+    "web.whatsapp.com",
+    "telegram.org"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_057",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_qa",
+   "type": "category",
+   "category": "Video & Streaming",
+   "domains": [
+    "youtube.com",
+    "hotstar.com",
+    "jiocinema.com",
+    "netflix.com",
+    "primevideo.com",
+    "mxplayer.in",
+    "sonyliv.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_058",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_qa",
+   "type": "category",
+   "category": "Games",
+   "domains": [
+    "miniclip.com",
+    "poki.com",
+    "chess.com",
+    "y8.com",
+    "roblox.com",
+    "bgmi.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_059",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_qa",
+   "type": "category",
+   "category": "Shopping & Food",
+   "domains": [
+    "flipkart.com",
+    "amazon.in",
+    "myntra.com",
+    "meesho.com",
+    "zomato.com",
+    "swiggy.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_060",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_qa",
+   "type": "category",
+   "category": "Cricket & Entertainment",
+   "domains": [
+    "cricbuzz.com",
+    "espncricinfo.com",
+    "iplt20.com",
+    "bookmyshow.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_061",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_qa",
+   "type": "whitelist",
+   "category": "Allowed Work/Study Sites",
+   "domains": [
+    "github.com",
+    "stackoverflow.com",
+    "office.com",
+    "zoho.com",
+    "atlassian.net",
+    "slack.com",
+    "teams.microsoft.com",
+    "aws.amazon.com",
+    "gst.gov.in",
+    "incometax.gov.in"
+   ],
+   "action": "allow",
+   "active": true
+  },
+  {
+   "id": "rule_062",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_qa",
+   "type": "keyword",
+   "category": "Keywords",
+   "domains": [
+    "free movies",
+    "ipl live",
+    "betting",
+    "dream11",
+    "download mod apk"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_063",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_ops",
+   "type": "category",
+   "category": "Social Media",
+   "domains": [
+    "instagram.com",
+    "facebook.com",
+    "x.com",
+    "snapchat.com",
+    "sharechat.com",
+    "web.whatsapp.com",
+    "telegram.org"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_064",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_ops",
+   "type": "category",
+   "category": "Video & Streaming",
+   "domains": [
+    "youtube.com",
+    "hotstar.com",
+    "jiocinema.com",
+    "netflix.com",
+    "primevideo.com",
+    "mxplayer.in",
+    "sonyliv.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_065",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_ops",
+   "type": "category",
+   "category": "Games",
+   "domains": [
+    "miniclip.com",
+    "poki.com",
+    "chess.com",
+    "y8.com",
+    "roblox.com",
+    "bgmi.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_066",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_ops",
+   "type": "category",
+   "category": "Shopping & Food",
+   "domains": [
+    "flipkart.com",
+    "amazon.in",
+    "myntra.com",
+    "meesho.com",
+    "zomato.com",
+    "swiggy.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_067",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_ops",
+   "type": "category",
+   "category": "Cricket & Entertainment",
+   "domains": [
+    "cricbuzz.com",
+    "espncricinfo.com",
+    "iplt20.com",
+    "bookmyshow.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_068",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_ops",
+   "type": "whitelist",
+   "category": "Allowed Work/Study Sites",
+   "domains": [
+    "github.com",
+    "stackoverflow.com",
+    "office.com",
+    "zoho.com",
+    "atlassian.net",
+    "slack.com",
+    "teams.microsoft.com",
+    "aws.amazon.com",
+    "gst.gov.in",
+    "incometax.gov.in"
+   ],
+   "action": "allow",
+   "active": true
+  },
+  {
+   "id": "rule_069",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_ops",
+   "type": "keyword",
+   "category": "Keywords",
+   "domains": [
+    "free movies",
+    "ipl live",
+    "betting",
+    "dream11",
+    "download mod apk"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_070",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_support",
+   "type": "category",
+   "category": "Video & Streaming",
+   "domains": [
+    "youtube.com",
+    "hotstar.com",
+    "jiocinema.com",
+    "netflix.com",
+    "primevideo.com",
+    "mxplayer.in",
+    "sonyliv.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_071",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_support",
+   "type": "category",
+   "category": "Games",
+   "domains": [
+    "miniclip.com",
+    "poki.com",
+    "chess.com",
+    "y8.com",
+    "roblox.com",
+    "bgmi.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_072",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_support",
+   "type": "category",
+   "category": "Shopping & Food",
+   "domains": [
+    "flipkart.com",
+    "amazon.in",
+    "myntra.com",
+    "meesho.com",
+    "zomato.com",
+    "swiggy.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_073",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_support",
+   "type": "category",
+   "category": "Cricket & Entertainment",
+   "domains": [
+    "cricbuzz.com",
+    "espncricinfo.com",
+    "iplt20.com",
+    "bookmyshow.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_074",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_support",
+   "type": "whitelist",
+   "category": "Allowed Work/Study Sites",
+   "domains": [
+    "github.com",
+    "stackoverflow.com",
+    "office.com",
+    "zoho.com",
+    "atlassian.net",
+    "slack.com",
+    "teams.microsoft.com",
+    "aws.amazon.com",
+    "gst.gov.in",
+    "incometax.gov.in"
+   ],
+   "action": "allow",
+   "active": true
+  },
+  {
+   "id": "rule_075",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_support",
+   "type": "keyword",
+   "category": "Keywords",
+   "domains": [
+    "free movies",
+    "ipl live",
+    "betting",
+    "dream11",
+    "download mod apk"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_076",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_dev",
+   "type": "category",
+   "category": "Social Media",
+   "domains": [
+    "instagram.com",
+    "facebook.com",
+    "x.com",
+    "snapchat.com",
+    "sharechat.com",
+    "web.whatsapp.com",
+    "telegram.org"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_077",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_dev",
+   "type": "category",
+   "category": "Video & Streaming",
+   "domains": [
+    "youtube.com",
+    "hotstar.com",
+    "jiocinema.com",
+    "netflix.com",
+    "primevideo.com",
+    "mxplayer.in",
+    "sonyliv.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_078",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_dev",
+   "type": "category",
+   "category": "Games",
+   "domains": [
+    "miniclip.com",
+    "poki.com",
+    "chess.com",
+    "y8.com",
+    "roblox.com",
+    "bgmi.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_079",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_dev",
+   "type": "category",
+   "category": "Shopping & Food",
+   "domains": [
+    "flipkart.com",
+    "amazon.in",
+    "myntra.com",
+    "meesho.com",
+    "zomato.com",
+    "swiggy.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_080",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_dev",
+   "type": "category",
+   "category": "Cricket & Entertainment",
+   "domains": [
+    "cricbuzz.com",
+    "espncricinfo.com",
+    "iplt20.com",
+    "bookmyshow.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_081",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_dev",
+   "type": "whitelist",
+   "category": "Allowed Work/Study Sites",
+   "domains": [
+    "github.com",
+    "stackoverflow.com",
+    "office.com",
+    "zoho.com",
+    "atlassian.net",
+    "slack.com",
+    "teams.microsoft.com",
+    "aws.amazon.com",
+    "gst.gov.in",
+    "incometax.gov.in"
+   ],
+   "action": "allow",
+   "active": true
+  },
+  {
+   "id": "rule_082",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_dev",
+   "type": "keyword",
+   "category": "Keywords",
+   "domains": [
+    "free movies",
+    "ipl live",
+    "betting",
+    "dream11",
+    "download mod apk"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_083",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_hr",
+   "type": "category",
+   "category": "Video & Streaming",
+   "domains": [
+    "youtube.com",
+    "hotstar.com",
+    "jiocinema.com",
+    "netflix.com",
+    "primevideo.com",
+    "mxplayer.in",
+    "sonyliv.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_084",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_hr",
+   "type": "category",
+   "category": "Games",
+   "domains": [
+    "miniclip.com",
+    "poki.com",
+    "chess.com",
+    "y8.com",
+    "roblox.com",
+    "bgmi.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_085",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_hr",
+   "type": "category",
+   "category": "Shopping & Food",
+   "domains": [
+    "flipkart.com",
+    "amazon.in",
+    "myntra.com",
+    "meesho.com",
+    "zomato.com",
+    "swiggy.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_086",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_hr",
+   "type": "category",
+   "category": "Cricket & Entertainment",
+   "domains": [
+    "cricbuzz.com",
+    "espncricinfo.com",
+    "iplt20.com",
+    "bookmyshow.com"
+   ],
+   "action": "block",
+   "active": true
+  },
+  {
+   "id": "rule_087",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_hr",
+   "type": "whitelist",
+   "category": "Allowed Work/Study Sites",
+   "domains": [
+    "github.com",
+    "stackoverflow.com",
+    "office.com",
+    "zoho.com",
+    "atlassian.net",
+    "slack.com",
+    "teams.microsoft.com",
+    "aws.amazon.com",
+    "gst.gov.in",
+    "incometax.gov.in"
+   ],
+   "action": "allow",
+   "active": true
+  },
+  {
+   "id": "rule_088",
+   "orgId": "org_gcs",
+   "groupId": "grp_gcs_hr",
+   "type": "keyword",
+   "category": "Keywords",
+   "domains": [
+    "free movies",
+    "ipl live",
+    "betting",
+    "dream11",
+    "download mod apk"
+   ],
+   "action": "block",
+   "active": true
+  }
+ ],
+ "schedules": [
+  {
+   "id": "sch_001",
+   "groupId": "grp_kgit_cse_a",
+   "orgId": "org_kgit",
+   "label": "Lab Practical Slot",
+   "days": [
+    "Mon",
+    "Wed",
+    "Fri"
+   ],
+   "start": "10:00",
+   "end": "13:00",
+   "timezone": "Asia/Kolkata",
+   "strictLock": true
+  },
+  {
+   "id": "sch_002",
+   "groupId": "grp_kgit_ece",
+   "orgId": "org_kgit",
+   "label": "Lab Practical Slot",
+   "days": [
+    "Tue",
+    "Thu",
+    "Sat"
+   ],
+   "start": "14:00",
+   "end": "17:00",
+   "timezone": "Asia/Kolkata",
+   "strictLock": true
+  },
+  {
+   "id": "sch_003",
+   "groupId": "grp_pcet_it",
+   "orgId": "org_pcet",
+   "label": "Lab Practical Slot",
+   "days": [
+    "Mon",
+    "Wed",
+    "Fri"
+   ],
+   "start": "10:00",
+   "end": "13:00",
+   "timezone": "Asia/Kolkata",
+   "strictLock": true
+  },
+  {
+   "id": "sch_004",
+   "groupId": "grp_pcet_mech",
+   "orgId": "org_pcet",
+   "label": "Lab Practical Slot",
+   "days": [
+    "Tue",
+    "Thu",
+    "Sat"
+   ],
+   "start": "14:00",
+   "end": "17:00",
+   "timezone": "Asia/Kolkata",
+   "strictLock": true
+  },
+  {
+   "id": "sch_005",
+   "groupId": "grp_svuc_mca",
+   "orgId": "org_svuc",
+   "label": "Lab Practical Slot",
+   "days": [
+    "Mon",
+    "Wed",
+    "Fri"
+   ],
+   "start": "10:00",
+   "end": "13:00",
+   "timezone": "Asia/Kolkata",
+   "strictLock": true
+  },
+  {
+   "id": "sch_006",
+   "groupId": "grp_svuc_bsc",
+   "orgId": "org_svuc",
+   "label": "Lab Practical Slot",
+   "days": [
+    "Tue",
+    "Thu",
+    "Sat"
+   ],
+   "start": "14:00",
+   "end": "17:00",
+   "timezone": "Asia/Kolkata",
+   "strictLock": true
+  },
+  {
+   "id": "sch_007",
+   "groupId": "grp_nova_eng",
+   "orgId": "org_nova",
+   "label": "Office Focus Hours",
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+   ],
+   "start": "10:00",
+   "end": "18:30",
+   "timezone": "Asia/Kolkata",
+   "strictLock": false
+  },
+  {
+   "id": "sch_008",
+   "groupId": "grp_nova_qa",
+   "orgId": "org_nova",
+   "label": "Office Focus Hours",
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+   ],
+   "start": "10:00",
+   "end": "18:30",
+   "timezone": "Asia/Kolkata",
+   "strictLock": false
+  },
+  {
+   "id": "sch_009",
+   "groupId": "grp_bfin_ops",
+   "orgId": "org_bharat",
+   "label": "Office Focus Hours",
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+   ],
+   "start": "10:00",
+   "end": "18:30",
+   "timezone": "Asia/Kolkata",
+   "strictLock": false
+  },
+  {
+   "id": "sch_010",
+   "groupId": "grp_bfin_support",
+   "orgId": "org_bharat",
+   "label": "Office Focus Hours",
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+   ],
+   "start": "10:00",
+   "end": "18:30",
+   "timezone": "Asia/Kolkata",
+   "strictLock": false
+  },
+  {
+   "id": "sch_011",
+   "groupId": "grp_gcs_dev",
+   "orgId": "org_gcs",
+   "label": "Office Focus Hours",
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+   ],
+   "start": "10:00",
+   "end": "18:30",
+   "timezone": "Asia/Kolkata",
+   "strictLock": false
+  },
+  {
+   "id": "sch_012",
+   "groupId": "grp_gcs_hr",
+   "orgId": "org_gcs",
+   "label": "Office Focus Hours",
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+   ],
+   "start": "10:00",
+   "end": "18:30",
+   "timezone": "Asia/Kolkata",
+   "strictLock": false
+  }
+ ],
+ "sessions": [
+  {
+   "id": "ses_001",
+   "groupId": "grp_kgit_cse_a",
+   "orgId": "org_kgit",
+   "title": "Data Structures Lab – Linked Lists",
+   "startsAt": "2026-12-15T10:00:00+05:30",
+   "durationMin": 120,
+   "status": "completed",
+   "lockedRules": true
+  },
+  {
+   "id": "ses_002",
+   "groupId": "grp_pcet_it",
+   "orgId": "org_pcet",
+   "title": "Java Programming Lab – OOP",
+   "startsAt": "2026-12-15T14:00:00+05:30",
+   "durationMin": 120,
+   "status": "completed",
+   "lockedRules": true
+  },
+  {
+   "id": "ses_003",
+   "groupId": "grp_svuc_mca",
+   "orgId": "org_svuc",
+   "title": "DBMS Lab – SQL Joins",
+   "startsAt": "2026-12-16T10:00:00+05:30",
+   "durationMin": 150,
+   "status": "completed",
+   "lockedRules": true
+  },
+  {
+   "id": "ses_004",
+   "groupId": "grp_nova_eng",
+   "orgId": "org_nova",
+   "title": "Sprint 24 Deep Work Block",
+   "startsAt": "2026-12-16T11:00:00+05:30",
+   "durationMin": 180,
+   "status": "completed",
+   "lockedRules": true
+  },
+  {
+   "id": "ses_005",
+   "groupId": "grp_bfin_ops",
+   "orgId": "org_bharat",
+   "title": "Month-end Loan Closure Window",
+   "startsAt": "2026-12-16T10:30:00+05:30",
+   "durationMin": 240,
+   "status": "completed",
+   "lockedRules": true
+  },
+  {
+   "id": "ses_006",
+   "groupId": "grp_kgit_ece",
+   "orgId": "org_kgit",
+   "title": "Digital Electronics Lab – Flip Flops",
+   "startsAt": "2026-12-17T14:00:00+05:30",
+   "durationMin": 120,
+   "status": "scheduled",
+   "lockedRules": true
+  },
+  {
+   "id": "ses_007",
+   "groupId": "grp_gcs_dev",
+   "orgId": "org_gcs",
+   "title": "Release Freeze Focus Block",
+   "startsAt": "2026-12-17T10:00:00+05:30",
+   "durationMin": 240,
+   "status": "active",
+   "lockedRules": true
+  },
+  {
+   "id": "ses_008",
+   "groupId": "grp_pcet_mech",
+   "orgId": "org_pcet",
+   "title": "CAD Lab – SolidWorks Assembly",
+   "startsAt": "2026-12-18T14:00:00+05:30",
+   "durationMin": 180,
+   "status": "scheduled",
+   "lockedRules": true
+  }
+ ],
+ "blockLogs": [
+  {
+   "id": "log_003",
+   "orgId": "org_kgit",
+   "userId": "usr_005",
+   "userName": "Debojyoti Sarkar",
+   "groupId": "grp_kgit_cse_a",
+   "sessionId": "ses_001",
+   "domain": "hotstar.com",
+   "timestamp": "2026-12-15T10:05:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_040",
+   "orgId": "org_kgit",
+   "userId": "usr_002",
+   "userName": "Sneha Mukherjee",
+   "groupId": "grp_kgit_cse_a",
+   "sessionId": "ses_001",
+   "domain": "chatgpt.com",
+   "timestamp": "2026-12-15T10:07:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_039",
+   "orgId": "org_kgit",
+   "userId": "usr_004",
+   "userName": "Tanushree Ghosh",
+   "groupId": "grp_kgit_cse_a",
+   "sessionId": "ses_001",
+   "domain": "zomato.com",
+   "timestamp": "2026-12-15T10:12:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_032",
+   "orgId": "org_kgit",
+   "userId": "usr_002",
+   "userName": "Sneha Mukherjee",
+   "groupId": "grp_kgit_cse_a",
+   "sessionId": "ses_001",
+   "domain": "web.whatsapp.com",
+   "timestamp": "2026-12-15T10:42:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_018",
+   "orgId": "org_kgit",
+   "userId": "usr_001",
+   "userName": "Arindam Das",
+   "groupId": "grp_kgit_cse_a",
+   "sessionId": "ses_001",
+   "domain": "miniclip.com",
+   "timestamp": "2026-12-15T11:10:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_002",
+   "orgId": "org_kgit",
+   "userId": "usr_005",
+   "userName": "Debojyoti Sarkar",
+   "groupId": "grp_kgit_cse_a",
+   "sessionId": "ses_001",
+   "domain": "instagram.com",
+   "timestamp": "2026-12-15T11:37:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_009",
+   "orgId": "org_kgit",
+   "userId": "usr_005",
+   "userName": "Debojyoti Sarkar",
+   "groupId": "grp_kgit_cse_a",
+   "sessionId": "ses_001",
+   "domain": "cricbuzz.com",
+   "timestamp": "2026-12-15T12:52:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_008",
+   "orgId": "org_pcet",
+   "userId": "usr_012",
+   "userName": "Siddharth Joshi",
+   "groupId": "grp_pcet_it",
+   "sessionId": "ses_002",
+   "domain": "zomato.com",
+   "timestamp": "2026-12-15T14:34:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_026",
+   "orgId": "org_pcet",
+   "userId": "usr_014",
+   "userName": "Aniket Shinde",
+   "groupId": "grp_pcet_it",
+   "sessionId": "ses_002",
+   "domain": "instagram.com",
+   "timestamp": "2026-12-15T15:03:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_016",
+   "orgId": "org_pcet",
+   "userId": "usr_010",
+   "userName": "Omkar Deshmukh",
+   "groupId": "grp_pcet_it",
+   "sessionId": "ses_002",
+   "domain": "sharechat.com",
+   "timestamp": "2026-12-15T15:33:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_030",
+   "orgId": "org_pcet",
+   "userId": "usr_013",
+   "userName": "Pratiksha Jadhav",
+   "groupId": "grp_pcet_it",
+   "sessionId": "ses_002",
+   "domain": "miniclip.com",
+   "timestamp": "2026-12-15T15:45:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_013",
+   "orgId": "org_pcet",
+   "userId": "usr_013",
+   "userName": "Pratiksha Jadhav",
+   "groupId": "grp_pcet_it",
+   "sessionId": "ses_002",
+   "domain": "miniclip.com",
+   "timestamp": "2026-12-15T15:49:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_033",
+   "orgId": "org_pcet",
+   "userId": "usr_010",
+   "userName": "Omkar Deshmukh",
+   "groupId": "grp_pcet_it",
+   "sessionId": "ses_002",
+   "domain": "chatgpt.com",
+   "timestamp": "2026-12-15T16:11:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_027",
+   "orgId": "org_pcet",
+   "userId": "usr_012",
+   "userName": "Siddharth Joshi",
+   "groupId": "grp_pcet_it",
+   "sessionId": "ses_002",
+   "domain": "web.whatsapp.com",
+   "timestamp": "2026-12-15T16:15:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_006",
+   "orgId": "org_pcet",
+   "userId": "usr_014",
+   "userName": "Aniket Shinde",
+   "groupId": "grp_pcet_it",
+   "sessionId": "ses_002",
+   "domain": "youtube.com",
+   "timestamp": "2026-12-15T16:37:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_036",
+   "orgId": "org_pcet",
+   "userId": "usr_014",
+   "userName": "Aniket Shinde",
+   "groupId": "grp_pcet_it",
+   "sessionId": "ses_002",
+   "domain": "sharechat.com",
+   "timestamp": "2026-12-15T16:43:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_022",
+   "orgId": "org_bharat",
+   "userId": "usr_036",
+   "userName": "Farhan Shaikh",
+   "groupId": "grp_bfin_ops",
+   "sessionId": "ses_005",
+   "domain": "instagram.com",
+   "timestamp": "2026-12-16T10:17:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_034",
+   "orgId": "org_svuc",
+   "userId": "usr_020",
+   "userName": "Harsha Vardhan",
+   "groupId": "grp_svuc_mca",
+   "sessionId": "ses_003",
+   "domain": "youtube.com",
+   "timestamp": "2026-12-16T10:26:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_019",
+   "orgId": "org_svuc",
+   "userId": "usr_019",
+   "userName": "Lakshmi Prasanna",
+   "groupId": "grp_svuc_mca",
+   "sessionId": "ses_003",
+   "domain": "chatgpt.com",
+   "timestamp": "2026-12-16T11:02:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_004",
+   "orgId": "org_nova",
+   "userId": "usr_029",
+   "userName": "Shalini Iyer",
+   "groupId": "grp_nova_eng",
+   "sessionId": "ses_004",
+   "domain": "instagram.com",
+   "timestamp": "2026-12-16T11:05:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_031",
+   "orgId": "org_nova",
+   "userId": "usr_028",
+   "userName": "Arjun Gowda",
+   "groupId": "grp_nova_eng",
+   "sessionId": "ses_004",
+   "domain": "zomato.com",
+   "timestamp": "2026-12-16T11:09:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_028",
+   "orgId": "org_nova",
+   "userId": "usr_029",
+   "userName": "Shalini Iyer",
+   "groupId": "grp_nova_eng",
+   "sessionId": "ses_004",
+   "domain": "chatgpt.com",
+   "timestamp": "2026-12-16T11:10:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_014",
+   "orgId": "org_svuc",
+   "userId": "usr_021",
+   "userName": "Divya Chowdary",
+   "groupId": "grp_svuc_mca",
+   "sessionId": "ses_003",
+   "domain": "sharechat.com",
+   "timestamp": "2026-12-16T11:23:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_038",
+   "orgId": "org_bharat",
+   "userId": "usr_036",
+   "userName": "Farhan Shaikh",
+   "groupId": "grp_bfin_ops",
+   "sessionId": "ses_005",
+   "domain": "zomato.com",
+   "timestamp": "2026-12-16T11:25:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_007",
+   "orgId": "org_nova",
+   "userId": "usr_026",
+   "userName": "Vikram Hegde",
+   "groupId": "grp_nova_eng",
+   "sessionId": "ses_004",
+   "domain": "hotstar.com",
+   "timestamp": "2026-12-16T11:35:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_024",
+   "orgId": "org_svuc",
+   "userId": "usr_022",
+   "userName": "Karthik Naidu",
+   "groupId": "grp_svuc_mca",
+   "sessionId": "ses_003",
+   "domain": "chatgpt.com",
+   "timestamp": "2026-12-16T11:45:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_001",
+   "orgId": "org_svuc",
+   "userId": "usr_019",
+   "userName": "Lakshmi Prasanna",
+   "groupId": "grp_svuc_mca",
+   "sessionId": "ses_003",
+   "domain": "zomato.com",
+   "timestamp": "2026-12-16T12:03:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_005",
+   "orgId": "org_bharat",
+   "userId": "usr_036",
+   "userName": "Farhan Shaikh",
+   "groupId": "grp_bfin_ops",
+   "sessionId": "ses_005",
+   "domain": "youtube.com",
+   "timestamp": "2026-12-16T12:07:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_035",
+   "orgId": "org_bharat",
+   "userId": "usr_035",
+   "userName": "Amit Tiwari",
+   "groupId": "grp_bfin_ops",
+   "sessionId": "ses_005",
+   "domain": "sharechat.com",
+   "timestamp": "2026-12-16T12:20:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_025",
+   "orgId": "org_nova",
+   "userId": "usr_028",
+   "userName": "Arjun Gowda",
+   "groupId": "grp_nova_eng",
+   "sessionId": "ses_004",
+   "domain": "youtube.com",
+   "timestamp": "2026-12-16T12:22:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_021",
+   "orgId": "org_svuc",
+   "userId": "usr_020",
+   "userName": "Harsha Vardhan",
+   "groupId": "grp_svuc_mca",
+   "sessionId": "ses_003",
+   "domain": "flipkart.com",
+   "timestamp": "2026-12-16T12:31:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_017",
+   "orgId": "org_nova",
+   "userId": "usr_028",
+   "userName": "Arjun Gowda",
+   "groupId": "grp_nova_eng",
+   "sessionId": "ses_004",
+   "domain": "chatgpt.com",
+   "timestamp": "2026-12-16T12:38:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_015",
+   "orgId": "org_svuc",
+   "userId": "usr_019",
+   "userName": "Lakshmi Prasanna",
+   "groupId": "grp_svuc_mca",
+   "sessionId": "ses_003",
+   "domain": "web.whatsapp.com",
+   "timestamp": "2026-12-16T12:49:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_029",
+   "orgId": "org_nova",
+   "userId": "usr_029",
+   "userName": "Shalini Iyer",
+   "groupId": "grp_nova_eng",
+   "sessionId": "ses_004",
+   "domain": "miniclip.com",
+   "timestamp": "2026-12-16T12:56:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_023",
+   "orgId": "org_nova",
+   "userId": "usr_026",
+   "userName": "Vikram Hegde",
+   "groupId": "grp_nova_eng",
+   "sessionId": "ses_004",
+   "domain": "youtube.com",
+   "timestamp": "2026-12-16T13:44:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_011",
+   "orgId": "org_gcs",
+   "userId": "usr_042",
+   "userName": "Ritika Yadav",
+   "groupId": "grp_gcs_dev",
+   "sessionId": "ses_007",
+   "domain": "flipkart.com",
+   "timestamp": "2026-12-17T10:35:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_012",
+   "orgId": "org_gcs",
+   "userId": "usr_041",
+   "userName": "Aditya Chauhan",
+   "groupId": "grp_gcs_dev",
+   "sessionId": "ses_007",
+   "domain": "sharechat.com",
+   "timestamp": "2026-12-17T10:39:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_010",
+   "orgId": "org_gcs",
+   "userId": "usr_042",
+   "userName": "Ritika Yadav",
+   "groupId": "grp_gcs_dev",
+   "sessionId": "ses_007",
+   "domain": "instagram.com",
+   "timestamp": "2026-12-17T12:36:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_020",
+   "orgId": "org_gcs",
+   "userId": "usr_041",
+   "userName": "Aditya Chauhan",
+   "groupId": "grp_gcs_dev",
+   "sessionId": "ses_007",
+   "domain": "miniclip.com",
+   "timestamp": "2026-12-17T12:50:00+05:30",
+   "action": "blocked"
+  },
+  {
+   "id": "log_037",
+   "orgId": "org_gcs",
+   "userId": "usr_041",
+   "userName": "Aditya Chauhan",
+   "groupId": "grp_gcs_dev",
+   "sessionId": "ses_007",
+   "domain": "chatgpt.com",
+   "timestamp": "2026-12-17T12:51:00+05:30",
+   "action": "blocked"
+  }
+ ],
+ "unblockRequests": [
+  {
+   "id": "ureq_001",
+   "userId": "usr_003",
+   "userName": "Rohit Chatterjee",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "domain": "nptel.ac.in",
+   "reason": "Need NPTEL lecture video for assignment on Operating Systems",
+   "status": "pending",
+   "requestedAt": "2026-12-16T12:15:00+05:30"
+  },
+  {
+   "id": "ureq_002",
+   "userId": "usr_011",
+   "userName": "Rutuja Patil",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "domain": "chatgpt.com",
+   "reason": "Want to debug a Java exception, will not use it for answers",
+   "status": "denied",
+   "requestedAt": "2026-12-16T12:15:00+05:30"
+  },
+  {
+   "id": "ureq_003",
+   "userId": "usr_020",
+   "userName": "Harsha Vardhan",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_mca",
+   "domain": "youtube.com",
+   "reason": "Tutorial on SQL joins shared by faculty",
+   "status": "approved",
+   "requestedAt": "2026-12-16T12:15:00+05:30"
+  },
+  {
+   "id": "ureq_004",
+   "userId": "usr_024",
+   "userName": "Praneeth Kumar",
+   "orgId": "org_svuc",
+   "groupId": "grp_svuc_bsc",
+   "domain": "github.com",
+   "reason": "Push project code to repository",
+   "status": "approved",
+   "requestedAt": "2026-12-16T12:15:00+05:30"
+  },
+  {
+   "id": "ureq_005",
+   "userId": "usr_028",
+   "userName": "Arjun Gowda",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_eng",
+   "domain": "aws.amazon.com",
+   "reason": "Check deployment logs for staging server",
+   "status": "pending",
+   "requestedAt": "2026-12-16T12:15:00+05:30"
+  },
+  {
+   "id": "ureq_006",
+   "userId": "usr_034",
+   "userName": "Pooja Sawant",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_ops",
+   "domain": "incometax.gov.in",
+   "reason": "Verify client PAN for loan file",
+   "status": "approved",
+   "requestedAt": "2026-12-16T12:15:00+05:30"
+  }
+ ],
+ "announcements": [
+  {
+   "id": "ann_001",
+   "orgId": "org_kgit",
+   "groupId": "grp_kgit_cse_a",
+   "message": "Lab internal assessment on Friday. Social media stays blocked during the exam window.",
+   "postedBy": "usr_a1",
+   "postedAt": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "ann_002",
+   "orgId": "org_pcet",
+   "groupId": "grp_pcet_it",
+   "message": "Programming Lab moved to Lab 3 tomorrow. Bring your college ID.",
+   "postedBy": "usr_a2",
+   "postedAt": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "ann_003",
+   "orgId": "org_nova",
+   "groupId": "grp_nova_eng",
+   "message": "Deep Work Block 10 AM – 1 PM daily till sprint demo. Meetings only after lunch.",
+   "postedBy": "usr_a4",
+   "postedAt": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "ann_004",
+   "orgId": "org_bharat",
+   "groupId": "grp_bfin_ops",
+   "message": "Month-end closure: entertainment and shopping sites are blocked 10:30 AM – 2:30 PM.",
+   "postedBy": "usr_a5",
+   "postedAt": "2026-12-16T09:00:00+05:30"
+  }
+ ],
+ "auditLogs": [
+  {
+   "id": "aud_001",
+   "orgId": "org_kgit",
+   "adminId": "usr_a1",
+   "action": "Created rule: Social Media (CSE 3rd Year – Lab 1)",
+   "timestamp": "2026-12-14T09:10:00+05:30"
+  },
+  {
+   "id": "aud_002",
+   "orgId": "org_pcet",
+   "adminId": "usr_a2",
+   "action": "Started lab session: Java Programming Lab – OOP",
+   "timestamp": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "aud_003",
+   "orgId": "org_svuc",
+   "adminId": "usr_a3",
+   "action": "Approved unblock request: youtube.com",
+   "timestamp": "2026-12-16T12:40:00+05:30"
+  },
+  {
+   "id": "aud_004",
+   "orgId": "org_nova",
+   "adminId": "usr_a4",
+   "action": "Edited schedule: Office Focus Hours",
+   "timestamp": "2026-12-15T17:55:00+05:30"
+  },
+  {
+   "id": "aud_005",
+   "orgId": "org_bharat",
+   "adminId": "usr_a5",
+   "action": "Denied unblock request: chatgpt.com",
+   "timestamp": "2026-12-16T13:05:00+05:30"
+  },
+  {
+   "id": "aud_006",
+   "orgId": "org_gcs",
+   "adminId": "usr_a6",
+   "action": "Imported 14 users via CSV",
+   "timestamp": "2026-12-12T11:20:00+05:30"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blocked by MindSpace</title>
+    <link rel="stylesheet" href="blocked.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <div class="card">
+        <p class="kicker">MINDSPACE FOCUS ENFORCEMENT</p>
+        <h1>Blocked by MindSpace</h1>
+        <p id="org-message" class="lead">
+          This site is restricted during your organization's active focus schedule or lab session.
+        </p>
+
+        <div class="details">
+          <div class="row">
+            <span>Blocked Target</span>
+            <strong id="blocked-domain">—</strong>
+          </div>
+          <div class="row">
+            <span>Matched Policy</span>
+            <strong id="matched-rule">—</strong>
+          </div>
+          <div class="row">
+            <span>Workspace</span>
+            <strong id="workspace-info">—</strong>
+          </div>
+        </div>
+
+        <form id="unblock-form" class="unblock-box">
+          <h2>Need this site for work or class?</h2>
+          <label for="reason">Reason for unblock request</label>
+          <textarea id="reason" rows="3" placeholder="Explain why you need access to this domain..." required></textarea>
+          <p id="req-feedback" class="feedback hidden"></p>
+          <button type="submit" class="btn-primary">Request Unblock from Admin</button>
+        </form>
+      </div>
+    </main>
+    <script type="module" src="blocked.js"></script>
+  </body>
+</html>
