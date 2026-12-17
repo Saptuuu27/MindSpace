@@ -73,6 +73,13 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ dataset, onSelectS
           ) : null}
           <button
             type="button"
+            onClick={() => onSelectSection('rules')}
+            className="px-4 py-2.5 rounded-full border border-[#9E947E] dark:border-[#493736] bg-[#EAE6DC] dark:bg-[#271E1E] hover:bg-[#DFD9CA] dark:hover:bg-[#332626] text-xs font-semibold transition-colors whitespace-nowrap"
+          >
+            + Block Apps & Links
+          </button>
+          <button
+            type="button"
             onClick={() => onSelectSection('sessions')}
             className="px-5 py-2.5 rounded-full bg-[#6F0B0E] hover:bg-[#57080A] text-[#FAF5EB] text-xs font-semibold transition-colors whitespace-nowrap shadow-xs"
           >
@@ -193,15 +200,24 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ dataset, onSelectS
 
         <section className="lg:col-span-5 ms-glass-card rounded-3xl p-6 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between gap-2 mb-4">
               <h2 className="text-lg font-display font-bold">Top Blocked Domains</h2>
-              <button
-                type="button"
-                onClick={() => onSelectSection('reports')}
-                className="text-xs font-semibold text-[#6F0B0E] dark:text-[#F09E9E] hover:underline"
-              >
-                Full reports
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onSelectSection('rules')}
+                  className="text-xs font-semibold text-[#6F0B0E] dark:text-[#F09E9E] hover:underline"
+                >
+                  + Add apps / links
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectSection('reports')}
+                  className="text-xs font-semibold text-[#594E45] dark:text-[#BEB29D] hover:underline"
+                >
+                  Full reports
+                </button>
+              </div>
             </div>
 
             {topBlockedSites.length === 0 ? (

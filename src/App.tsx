@@ -41,6 +41,7 @@ function MindSpaceAppShell() {
         currentUser={ws.currentUser}
         dataset={ws.dataset}
         onSwitchSandboxRole={ws.switchSandboxRole}
+        onBackHome={() => ws.navigate('landing')}
         onLogout={ws.logout}
         onCopyOrgCode={handleCopyOrgCode}
         onCreateGroup={ws.createGroup}
@@ -77,6 +78,7 @@ function MindSpaceAppShell() {
         currentUser={ws.currentUser}
         dataset={ws.dataset}
         onSwitchSandboxRole={ws.switchSandboxRole}
+        onBackHome={() => ws.navigate('landing')}
         onLogout={ws.logout}
         onLogPomodoroSession={ws.logPomodoroSession}
         onSubmitUnblockRequest={ws.submitUnblockRequest}
@@ -125,6 +127,7 @@ function MindSpaceAppShell() {
         onToggleTheme={ws.toggleTheme}
         onNavigate={ws.navigate}
         onEnterDemo={ws.enterDemoSandbox}
+        activeUser={ws.currentUser ? { name: ws.currentUser.name, role: ws.currentUser.role } : null}
       />
     );
   }

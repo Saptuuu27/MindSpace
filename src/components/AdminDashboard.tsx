@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ArrowLeft,
   BarChart3,
   CalendarClock,
   CheckCircle2,
@@ -59,6 +60,7 @@ interface AdminDashboardProps {
   currentUser: UserProfile;
   dataset: WorkspaceDataset;
   onSwitchSandboxRole: (role: UserRole) => void;
+  onBackHome: () => void;
   onLogout: () => void;
   onCopyOrgCode: () => void;
   onCreateGroup: (name: string, location: string, description: string) => Promise<void>;
@@ -264,6 +266,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = (props) => {
             >
               <Menu className="w-4 h-4" />
             </button>
+            <button
+              type="button"
+              onClick={props.onBackHome}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#9E947E] dark:border-[#493736] bg-[#EAE6DC] dark:bg-[#271E1E] hover:bg-[#DFD9CA] dark:hover:bg-[#332626] text-xs font-semibold text-[#1A1312] dark:text-[#F2EAD9] shrink-0 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
             <div className="min-w-0">
               <p className="text-xs text-[#4F443C] dark:text-[#BEB29D] truncate">
                 {props.dataset.organization.name} · Admin
@@ -335,6 +345,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = (props) => {
               schedules={props.dataset.schedules}
               sessions={props.dataset.sessions}
               onCreateSchedule={props.onCreateSchedule}
+              onCreateRule={props.onCreateRule}
               onToggleSchedule={props.onToggleSchedule}
               onRequestDeleteSchedule={(item) => setPendingDelete({ kind: 'schedule', item })}
             />

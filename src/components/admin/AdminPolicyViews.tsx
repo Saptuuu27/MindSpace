@@ -32,6 +32,241 @@ import {
   parseExtraDomainsInput,
 } from '../../utils/platformLogic';
 
+import { Check, ChevronRight } from 'lucide-react';
+
+interface StarterAppRow {
+  id: string;
+  label: string;
+  domain: string;
+}
+
+const PDF_STARTER_DOMAINS: readonly StarterAppRow[] = [
+  { id: 'instagram', label: 'Instagram', domain: 'instagram.com' },
+  { id: 'youtube', label: 'YouTube', domain: 'youtube.com' },
+  { id: 'whatsapp', label: 'WhatsApp', domain: 'web.whatsapp.com' },
+  { id: 'games', label: 'Games', domain: 'bgmi.com' },
+  { id: 'hotstar', label: 'Hotstar', domain: 'hotstar.com' },
+  { id: 'flipkart', label: 'Flipkart', domain: 'flipkart.com' },
+  { id: 'cricbuzz', label: 'Cricbuzz', domain: 'cricbuzz.com' },
+  { id: 'chatgpt', label: 'ChatGPT', domain: 'chatgpt.com' },
+];
+
+interface PdfCategoryPill {
+  id: string;
+  label: string;
+  category?: RuleCategory;
+  domains?: string[];
+}
+
+const PDF_CATEGORY_PILLS: readonly PdfCategoryPill[] = [
+  { id: 'social', label: 'Social feeds', category: 'social' },
+  { id: 'streaming', label: 'Videos & Streaming', category: 'streaming' },
+  {
+    id: 'personal_chat',
+    label: 'Personal Chat',
+    domains: ['web.whatsapp.com', 'telegram.org', 'discord.com'],
+  },
+  {
+    id: 'news_forums',
+    label: 'News & Forums',
+    domains: ['reddit.com', 'quora.com', 'inshorts.com'],
+  },
+  { id: 'shopping', label: 'Shopping & Food', category: 'shopping' },
+  { id: 'cricket', label: 'Cricket & Sports', category: 'cricket' },
+  { id: 'games', label: 'Games', category: 'games' },
+  { id: 'ai_chat', label: 'AI Chat', category: 'ai_chat' },
+];
+
+interface PdfAdditionalAppsBuilderProps {
+  selectedCategoryIds: string[];
+  onToggleCategoryId: (id: string) => void;
+  enabledDomains: string[];
+  customRows: StarterAppRow[];
+  onToggleDomain: (domain: string) => void;
+  onAddLinks: (rawInput: string) => string[];
+  onRemoveCustomDomain: (domain: string) => void;
+  linkInput: string;
+  onLinkInputChange: (val: string) => void;
+  showCategories?: boolean;
+  actionWord?: 'block' | 'allow';
+}
+
+const PdfAdditionalAppsBuilder: React.FC<PdfAdditionalAppsBuilderProps> = ({
+  selectedCategoryIds,
+  onToggleCategoryId,
+  enabledDomains,
+  customRows,
+  onToggleDomain,
+  onAddLinks,
+  onRemoveCustomDomain,
+  linkInput,
+  onLinkInputChange,
+  showCategories = true,
+  actionWord = 'block',
+}) => {
+  const [localError, setLocalError] = useState('');
+
+  // Merge PDF starter rows + custom added rows, keeping domain lookup deduplicated
+  const allRows: Array<StarterAppRow & { isCustom?: boolean }> = [
+    ...PDF_STARTER_DOMAINS.map((r) => ({ ...r, isCustom: false })),
+    ...customRows
+      .filter((c) => !PDF_STARTER_DOMAINS.some((s) => s.domain === c.domain))
+      .map((c) => ({ ...c, isCustom: true })),
+  ];
+
+  // Also include extra items from QUICK_BLOCK_APPS not in starter if toggled directly
+  const extraQuickCount = QUICK_BLOCK_APPS.filter(
+    (q) => enabledDomains.includes(q.domain) && !allRows.some((r) => r.domain === q.domain)
+  ).length;
+
+  const handleAddClick = () => {
+    setLocalError('');
+    const added = onAddLinks(linkInput);
+    if (added.length === 0) {
+      setLocalError('Paste a valid website link or domain (e.g., https://twitch.tv, spotify.com).');
+    }
+  };
+
+  return (
+    <div className="space-y-5 pt-2 border-t border-white/15">
+      {showCategories ? (
+        <div className="space-y-2.5">
+          <p className="text-xs font-semibold text-[#EFE4D4]">
+            Blocked apps &amp; domains
+          </p>
+          <div className="flex flex-wrap gap-2.5">
+            {PDF_CATEGORY_PILLS.map((pill) => {
+              const selected = selectedCategoryIds.includes(pill.id);
+              return (
+                <button
+                  key={pill.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => onToggleCategoryId(pill.id)}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
+                    selected
+                      ? 'bg-[#EAE7E1] text-[#181211] shadow-sm ring-2 ring-white/50'
+                      : 'bg-[#D7D9DC]/90 hover:bg-[#EAE7E1] text-[#1F1817]'
+                  }`}
+                >
+                  <span
+                    className={`w-4 h-4 rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${
+                      selected
+                        ? 'bg-[#181211] text-white'
+                        : 'bg-black/15 text-transparent border border-black/25'
+                    }`}
+                  >
+                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  </span>
+                  <span>{pill.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-semibold text-[#EFE4D4]">
+            Additional blocked domains
+          </p>
+          <span className="text-[11px] font-mono text-[#E8D7C8]">
+            {enabledDomains.length + extraQuickCount} active
+          </span>
+        </div>
+
+        {/* Dotted-leader toggle rows matching MindSpace Design PDF */}
+        <div className="space-y-2">
+          {allRows.map((row) => {
+            const isOn = enabledDomains.includes(row.domain);
+            return (
+              <div
+                key={row.domain}
+                className="flex items-center gap-2 text-xs sm:text-sm text-[#FAF5EB]"
+              >
+                <div className="flex items-center gap-1.5 shrink-0 min-w-[98px] sm:min-w-[125px]">
+                  <span className="font-medium">{row.label}</span>
+                  {row.isCustom ? (
+                    <button
+                      type="button"
+                      aria-label={`Remove custom app ${row.domain}`}
+                      onClick={() => onRemoveCustomDomain(row.domain)}
+                      className="text-[11px] text-[#FFD2D2] hover:text-white px-1 rounded"
+                      title="Remove custom link"
+                    >
+                      ×
+                    </button>
+                  ) : null}
+                </div>
+
+                {/* Dotted leader line + tiny arrow */}
+                <div className="flex-1 flex items-center min-w-[24px]" aria-hidden="true">
+                  <div className="w-full border-b-2 border-dotted border-white/70" />
+                  <ChevronRight className="w-3.5 h-3.5 -ml-1 text-white/80 shrink-0" />
+                </div>
+
+                <span className="hidden md:inline font-mono text-[11px] text-[#E8D7C8]/80 shrink-0">
+                  {row.domain}
+                </span>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={isOn}
+                  aria-label={`Toggle ${row.label} (${row.domain})`}
+                  onClick={() => onToggleDomain(row.domain)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors ${
+                    isOn
+                      ? 'bg-[#110C0C] border-white/40'
+                      : 'bg-black/30 border-white/20'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full transition-transform ${
+                      isOn ? 'translate-x-5.5 bg-[#E8E4DC]' : 'translate-x-1 bg-[#B6ABA2]'
+                    }`}
+                  />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* + Add apps & URL/Link bar */}
+        <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <input
+            type="text"
+            aria-label="Add more apps or website links to block"
+            value={linkInput}
+            onChange={(e) => {
+              onLinkInputChange(e.target.value);
+              if (localError) setLocalError('');
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleAddClick();
+              }
+            }}
+            placeholder={`Paste URL, link, or app domain to ${actionWord} (e.g. https://twitch.tv, spotify.com)`}
+            className="flex-1 px-4 py-2 rounded-full bg-[#D7D9DC] text-[#1A1414] placeholder:text-[#5B5550] text-xs sm:text-sm"
+          />
+          <button
+            type="button"
+            onClick={handleAddClick}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#E3E1DB] hover:bg-white text-[#181211] text-xs font-semibold whitespace-nowrap shrink-0 shadow-xs transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add apps</span>
+          </button>
+        </div>
+        {localError ? <p className="text-xs text-[#FFD2D2]">{localError}</p> : null}
+      </div>
+    </div>
+  );
+};
+
 interface AdminBlockRulesProps {
   groups: Group[];
   rules: BlockRule[];
@@ -57,29 +292,61 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
   const [value, setValue] = useState('');
   const [categoryVal, setCategoryVal] = useState<RuleCategory>('social');
   const [mode, setMode] = useState<RuleMode>('block');
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
   const [extraDomains, setExtraDomains] = useState<string[]>([]);
+  const [customRows, setCustomRows] = useState<StarterAppRow[]>([]);
   const [extraAppInput, setExtraAppInput] = useState('');
+  const [lockIncognito, setLockIncognito] = useState(true);
   const [error, setError] = useState('');
 
-  const handleToggleQuickApp = (domain: string) => {
+  const handleToggleCategoryId = (id: string) => {
+    setSelectedCategoryIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleToggleDomain = (domain: string) => {
     setExtraDomains((prev) =>
       prev.includes(domain) ? prev.filter((d) => d !== domain) : [...prev, domain].slice(0, 50)
     );
   };
 
-  const handleAddExtraApps = () => {
+  const handleAddLinks = (rawInput: string): string[] => {
     setError('');
-    const parsed = parseExtraDomainsInput(extraAppInput);
-    if (parsed.length === 0) {
-      setError('Enter valid domain(s) separated by commas, e.g., twitch.tv, spotify.com.');
-      return;
-    }
+    const parsed = parseExtraDomainsInput(rawInput);
+    if (parsed.length === 0) return [];
+    setCustomRows((prev) => {
+      const next = [...prev];
+      parsed.forEach((dom) => {
+        if (!PDF_STARTER_DOMAINS.some((s) => s.domain === dom) && !next.some((r) => r.domain === dom)) {
+          const pretty = dom.split('.')[0] || dom;
+          next.push({
+            id: `custom_${dom}`,
+            label: pretty.charAt(0).toUpperCase() + pretty.slice(1),
+            domain: dom,
+          });
+        }
+      });
+      return next;
+    });
     setExtraDomains((prev) => [...new Set([...prev, ...parsed])].slice(0, 50));
     setExtraAppInput('');
+    return parsed;
   };
 
   const handleRemoveExtraDomain = (domain: string) => {
     setExtraDomains((prev) => prev.filter((d) => d !== domain));
+    setCustomRows((prev) => prev.filter((r) => r.domain !== domain));
+  };
+
+  const handleResetBuilder = () => {
+    setEditingRuleId(null);
+    setValue('');
+    setSelectedCategoryIds([]);
+    setExtraDomains([]);
+    setCustomRows([]);
+    setExtraAppInput('');
+    setError('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -88,28 +355,26 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
     const pendingParsed = extraAppInput.trim() ? parseExtraDomainsInput(extraAppInput) : [];
     const mergedExtras = [...new Set([...extraDomains, ...pendingParsed])].slice(0, 50);
 
-    let finalVal = type === 'category' ? categoryVal : value.trim();
-    if (!finalVal && (type === 'website' || type === 'whitelist') && mergedExtras.length > 0) {
-      finalVal = mergedExtras[0];
-    }
-
-    if (!finalVal) {
-      setError(
-        type === 'website' || type === 'whitelist'
-          ? 'Enter a domain or select extra apps below (e.g., hotstar.com).'
-          : 'Enter a URL keyword.'
-      );
-      return;
-    }
-
-    const domainPayload =
-      type === 'website' || type === 'whitelist'
-        ? [...new Set([normalizeDomain(finalVal), ...mergedExtras].filter(Boolean))].slice(0, 50)
-        : type === 'category' && mergedExtras.length > 0
-        ? mergedExtras
-        : undefined;
-
     if (editingRuleId) {
+      let finalVal = type === 'category' ? categoryVal : value.trim();
+      if (!finalVal && (type === 'website' || type === 'whitelist') && mergedExtras.length > 0) {
+        finalVal = mergedExtras[0];
+      }
+      if (!finalVal) {
+        setError(
+          type === 'website' || type === 'whitelist'
+            ? 'Enter a domain or toggle apps/links below (e.g., hotstar.com).'
+            : 'Enter a URL keyword.'
+        );
+        return;
+      }
+      const domainPayload =
+        type === 'website' || type === 'whitelist'
+          ? [...new Set([normalizeDomain(finalVal), ...mergedExtras].filter(Boolean))].slice(0, 50)
+          : type === 'category' && mergedExtras.length > 0
+          ? mergedExtras
+          : undefined;
+
       await onUpdateRule(editingRuleId, {
         groupId,
         type,
@@ -117,19 +382,71 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
         domains: domainPayload,
         mode,
       });
-      setEditingRuleId(null);
-    } else {
+      handleResetBuilder();
+      return;
+    }
+
+    const chosenPills = PDF_CATEGORY_PILLS.filter((pill) => selectedCategoryIds.includes(pill.id));
+    const hasPrimaryVal = type === 'keyword' ? Boolean(value.trim()) : Boolean(value.trim());
+
+    if (!hasPrimaryVal && mergedExtras.length === 0 && chosenPills.length === 0) {
+      setError(
+        type === 'keyword'
+          ? 'Enter a URL keyword or select blocked apps/categories below.'
+          : 'Enter a website link, toggle apps below, or choose Blocked apps & domains.'
+      );
+      return;
+    }
+
+    // 1. Save domain / keyword / primary rule if primary value OR domain switches are set
+    if (type === 'keyword' && value.trim()) {
       await onCreateRule({
         groupId,
-        type,
-        value: finalVal,
+        type: 'keyword',
+        value: value.trim(),
+        mode,
+      });
+    } else if (type === 'category' && !chosenPills.length && mergedExtras.length === 0) {
+      await onCreateRule({
+        groupId,
+        type: 'category',
+        value: categoryVal,
+        mode,
+      });
+    } else if (value.trim() || mergedExtras.length > 0) {
+      const targetRuleType: RuleType = type === 'whitelist' ? 'whitelist' : 'website';
+      const primaryDom = value.trim() ? normalizeDomain(value.trim()) : mergedExtras[0];
+      const domainPayload = [...new Set([primaryDom, ...mergedExtras].filter(Boolean))].slice(0, 50);
+      await onCreateRule({
+        groupId,
+        type: targetRuleType,
+        value: primaryDom,
         domains: domainPayload,
         mode,
       });
     }
-    setValue('');
-    setExtraDomains([]);
-    setExtraAppInput('');
+
+    // 2. Save any selected Blocked apps & domains pills
+    for (const pill of chosenPills) {
+      if (pill.category) {
+        await onCreateRule({
+          groupId,
+          type: 'category',
+          value: pill.category,
+          mode,
+        });
+      } else if (pill.domains && pill.domains.length > 0) {
+        await onCreateRule({
+          groupId,
+          type: 'website',
+          value: pill.domains[0],
+          domains: pill.domains,
+          mode,
+        });
+      }
+    }
+
+    handleResetBuilder();
   };
 
   const beginEdit = (r: BlockRule) => {
@@ -137,43 +454,44 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
     setGroupId(r.groupId);
     setType(r.type);
     setMode(r.mode);
+    setSelectedCategoryIds([]);
     if (r.type === 'category') setCategoryVal(r.value as RuleCategory);
     else setValue(r.value);
-    setExtraDomains(Array.isArray(r.domains) ? r.domains : []);
+    const ruleDomains = Array.isArray(r.domains) ? r.domains : [];
+    setExtraDomains(ruleDomains);
+    setCustomRows(
+      ruleDomains
+        .filter((dom) => !PDF_STARTER_DOMAINS.some((s) => s.domain === dom))
+        .map((dom) => ({
+          id: `custom_${dom}`,
+          label: (dom.split('.')[0] || dom).replace(/^./, (c) => c.toUpperCase()),
+          domain: dom,
+        }))
+    );
     setExtraAppInput('');
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-display font-bold">Schedule & Block Rules</h1>
+        <h1 className="text-2xl sm:text-3xl font-display font-bold">Schedule &amp; Block Rules</h1>
         <p className="text-sm text-[#4D433B] dark:text-[#C7BBA4]">
-          Add website, category, extra apps, or keyword block/allow rules and assign them to a specific lab group or all groups.
+          Add website links, extra apps, categories, or keywords to block/allow and assign them to any lab group.
         </p>
       </div>
 
-      {/* Crimson Rule Builder Panel matching MindSpace PDF */}
+      {/* Crimson Rule Builder Panel matching MindSpace Design PDF */}
       <form
         onSubmit={handleSubmit}
-        className="ms-crimson-panel rounded-3xl p-6 text-[#FAF5EB] space-y-4"
+        className="ms-crimson-panel rounded-3xl p-6 text-[#FAF5EB] space-y-5"
       >
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base font-display font-bold">
-            {editingRuleId ? 'Edit Block / Allow Rule' : '+ Create Block / Allow Rule'}
+            {editingRuleId ? 'Edit Block / Allow Rule' : '+ Create block rule'}
           </h2>
-          {editingRuleId ? (
-            <button
-              type="button"
-              onClick={() => { setEditingRuleId(null); setValue(''); setExtraDomains([]); setExtraAppInput(''); }}
-              className="text-xs text-[#E8D7C8] hover:underline"
-            >
-              Cancel edit
-            </button>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E3E1DB] text-[#181211] text-[11px] font-semibold">
-              <Lock className="w-3 h-3" /> Policy Guard
-            </span>
-          )}
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E3E1DB] text-[#181211] text-[11px] font-semibold">
+            <Lock className="w-3 h-3" /> Policy Guard
+          </span>
         </div>
         {error ? <p className="text-xs text-[#FFD2D2] font-medium">{error}</p> : null}
 
@@ -190,7 +508,7 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
               }}
               className="w-full px-3.5 py-2 rounded-full bg-[#D7D9DC] text-[#1A1414] text-sm font-medium"
             >
-              <option value="website">Website Domain</option>
+              <option value="website">Website / App Link</option>
               <option value="category">Category</option>
               <option value="keyword">URL Keyword</option>
               <option value="whitelist">Study / Work Whitelist</option>
@@ -199,7 +517,7 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
 
           <div>
             <label htmlFor="rule-val" className="block text-xs font-medium text-[#EFE4D4] mb-1">
-              {type === 'website' || type === 'whitelist' ? 'Domain' : type === 'category' ? 'Category' : 'Keyword'}
+              {type === 'website' || type === 'whitelist' ? 'Primary Link / Domain' : type === 'category' ? 'Category' : 'Keyword'}
             </label>
             {type === 'category' ? (
               <select
@@ -210,9 +528,9 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
               >
                 <option value="social">Social Media</option>
                 <option value="games">Games</option>
-                <option value="streaming">Video & Streaming</option>
-                <option value="shopping">Shopping & Food</option>
-                <option value="cricket">Cricket & Entertainment</option>
+                <option value="streaming">Video &amp; Streaming</option>
+                <option value="shopping">Shopping &amp; Food</option>
+                <option value="cricket">Cricket &amp; Entertainment</option>
                 <option value="ai_chat">AI Chat Tools</option>
               </select>
             ) : (
@@ -223,7 +541,7 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
                 onChange={(e) => setValue(e.target.value)}
                 placeholder={
                   type === 'website'
-                    ? 'e.g., hotstar.com'
+                    ? 'e.g., https://hotstar.com'
                     : type === 'whitelist'
                     ? 'e.g., nptel.ac.in'
                     : 'e.g., ipl live'
@@ -234,7 +552,7 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
           </div>
 
           <div>
-            <label htmlFor="rule-group" className="block text-xs font-medium text-[#EFE4D4] mb-1">Assign to Group</label>
+            <label htmlFor="rule-group" className="block text-xs font-medium text-[#EFE4D4] mb-1">Assign to team / group</label>
             <select
               id="rule-group"
               value={groupId}
@@ -262,89 +580,48 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
           </div>
         </div>
 
-        {type !== 'keyword' ? (
-          <div className="pt-2 border-t border-white/15 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-[#EFE4D4]">
-                Extra Apps & Domains to {mode === 'block' ? 'Block' : 'Allow'} (Optional multi-app list)
-              </p>
-              <span className="text-[11px] font-mono text-[#E8D7C8]">
-                {extraDomains.length} / 50 selected
-              </span>
-            </div>
+        <PdfAdditionalAppsBuilder
+          selectedCategoryIds={selectedCategoryIds}
+          onToggleCategoryId={handleToggleCategoryId}
+          enabledDomains={extraDomains}
+          customRows={customRows}
+          onToggleDomain={handleToggleDomain}
+          onAddLinks={handleAddLinks}
+          onRemoveCustomDomain={handleRemoveExtraDomain}
+          linkInput={extraAppInput}
+          onLinkInputChange={setExtraAppInput}
+          showCategories={!editingRuleId}
+          actionWord={mode}
+        />
 
-            <div className="flex flex-wrap gap-2">
-              {QUICK_BLOCK_APPS.map((app) => {
-                const selected = extraDomains.includes(app.domain);
-                return (
-                  <button
-                    key={app.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => handleToggleQuickApp(app.domain)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                      selected
-                        ? 'bg-[#E3E1DB] text-[#181211] shadow-xs'
-                        : 'bg-white/12 hover:bg-white/22 text-[#FAF5EB]'
-                    }`}
-                  >
-                    {selected ? `✓ ${app.label}` : `+ ${app.label}`}
-                  </button>
-                );
-              })}
-            </div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-white/15">
+          <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer text-[#EFE4D4]">
+            <input
+              type="checkbox"
+              checked={lockIncognito}
+              onChange={(e) => setLockIncognito(e.target.checked)}
+              className="rounded border-white/40 text-[#181211]"
+            />
+            <span>Incognito &amp; browser extensions are automatically locked during this window.</span>
+          </label>
 
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                type="text"
-                aria-label="Add custom extra apps or domains"
-                value={extraAppInput}
-                onChange={(e) => setExtraAppInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleAddExtraApps();
-                  }
-                }}
-                placeholder="Add custom apps/domains (comma-separated, e.g. twitch.tv, discord.com)"
-                className="flex-1 px-3.5 py-2 rounded-full bg-[#D7D9DC] text-[#1A1414] placeholder:text-[#5B5550] text-xs sm:text-sm"
-              />
-              <button
-                type="button"
-                onClick={handleAddExtraApps}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-white/18 hover:bg-white/28 text-[#FAF5EB] text-xs font-semibold whitespace-nowrap shrink-0"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Apps / Domains</span>
-              </button>
-            </div>
-
-            {extraDomains.length > 0 ? (
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {extraDomains.map((dom) => (
-                  <button
-                    key={dom}
-                    type="button"
-                    aria-label={`Remove ${dom} from extra list`}
-                    onClick={() => handleRemoveExtraDomain(dom)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 hover:bg-black/40 text-[#FAF5EB] font-mono text-[11px]"
-                  >
-                    <span>{dom}</span>
-                    <span aria-hidden="true">×</span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
+          <div className="flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={handleResetBuilder}
+              className="px-4 py-2 text-xs font-semibold text-[#EFE4D4] hover:text-white"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#E3E1DB] hover:bg-white text-[#181211] text-xs font-semibold transition-colors shadow-xs"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{editingRuleId ? 'Update Rule' : 'Save Block Rule'}</span>
+            </button>
           </div>
-        ) : null}
-
-        <button
-          type="submit"
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#E3E1DB] hover:bg-white text-[#181211] text-xs font-semibold transition-colors shadow-xs"
-        >
-          <Plus className="w-4 h-4" />
-          <span>{editingRuleId ? 'Update Rule' : 'Save Block Rule'}</span>
-        </button>
+        </div>
       </form>
 
       {/* Rules List */}
@@ -458,6 +735,7 @@ interface AdminSchedulesProps {
     endTime: string;
     strictLock: boolean;
   }) => Promise<void>;
+  onCreateRule: (params: { groupId: string; type: RuleType; value: string; domains?: string[]; mode: RuleMode }) => Promise<void>;
   onToggleSchedule: (id: string) => Promise<void>;
   onRequestDeleteSchedule: (sch: Schedule) => void;
 }
@@ -477,6 +755,7 @@ export const AdminSchedulesSection: React.FC<AdminSchedulesProps> = ({
   schedules,
   sessions,
   onCreateSchedule,
+  onCreateRule,
   onToggleSchedule,
   onRequestDeleteSchedule,
 }) => {
@@ -486,17 +765,71 @@ export const AdminSchedulesSection: React.FC<AdminSchedulesProps> = ({
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('11:00');
   const [strictLock, setStrictLock] = useState(true);
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
+  const [enabledDomains, setEnabledDomains] = useState<string[]>([]);
+  const [customRows, setCustomRows] = useState<StarterAppRow[]>([]);
+  const [linkInput, setLinkInput] = useState('');
+  const [lockIncognito, setLockIncognito] = useState(true);
   const [error, setError] = useState('');
 
   const toggleDay = (d: number) => {
     setDays((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d].sort((a, b) => a - b)));
   };
 
+  const handleToggleCategoryId = (id: string) => {
+    setSelectedCategoryIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleToggleDomain = (domain: string) => {
+    setEnabledDomains((prev) =>
+      prev.includes(domain) ? prev.filter((d) => d !== domain) : [...prev, domain].slice(0, 50)
+    );
+  };
+
+  const handleAddLinks = (rawInput: string): string[] => {
+    setError('');
+    const parsed = parseExtraDomainsInput(rawInput);
+    if (parsed.length === 0) return [];
+    setCustomRows((prev) => {
+      const next = [...prev];
+      parsed.forEach((dom) => {
+        if (!PDF_STARTER_DOMAINS.some((s) => s.domain === dom) && !next.some((r) => r.domain === dom)) {
+          const pretty = dom.split('.')[0] || dom;
+          next.push({
+            id: `sch_custom_${dom}`,
+            label: pretty.charAt(0).toUpperCase() + pretty.slice(1),
+            domain: dom,
+          });
+        }
+      });
+      return next;
+    });
+    setEnabledDomains((prev) => [...new Set([...prev, ...parsed])].slice(0, 50));
+    setLinkInput('');
+    return parsed;
+  };
+
+  const handleRemoveCustomDomain = (domain: string) => {
+    setEnabledDomains((prev) => prev.filter((d) => d !== domain));
+    setCustomRows((prev) => prev.filter((r) => r.domain !== domain));
+  };
+
+  const handleResetForm = () => {
+    setName('');
+    setSelectedCategoryIds([]);
+    setEnabledDomains([]);
+    setCustomRows([]);
+    setLinkInput('');
+    setError('');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (name.trim().length < 2) {
-      setError('Schedule name must be at least 2 characters.');
+      setError('Schedule / Project name must be at least 2 characters.');
       return;
     }
     if (days.length === 0) {
@@ -507,38 +840,83 @@ export const AdminSchedulesSection: React.FC<AdminSchedulesProps> = ({
       setError('End time must be after start time.');
       return;
     }
+
+    const pendingParsed = linkInput.trim() ? parseExtraDomainsInput(linkInput) : [];
+    const mergedDomains = [...new Set([...enabledDomains, ...pendingParsed])].slice(0, 50);
+
     await onCreateSchedule({ groupId, name, days, startTime, endTime, strictLock });
-    setName('');
+
+    // Also create block rules for any toggled Blocked apps & domains or Additional blocked domains
+    if (mergedDomains.length > 0) {
+      await onCreateRule({
+        groupId,
+        type: 'website',
+        value: mergedDomains[0],
+        domains: mergedDomains,
+        mode: 'block',
+      });
+    }
+
+    const chosenPills = PDF_CATEGORY_PILLS.filter((pill) => selectedCategoryIds.includes(pill.id));
+    for (const pill of chosenPills) {
+      if (pill.category) {
+        await onCreateRule({
+          groupId,
+          type: 'category',
+          value: pill.category,
+          mode: 'block',
+        });
+      } else if (pill.domains && pill.domains.length > 0) {
+        await onCreateRule({
+          groupId,
+          type: 'website',
+          value: pill.domains[0],
+          domains: pill.domains,
+          mode: 'block',
+        });
+      }
+    }
+
+    handleResetForm();
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-display font-bold">Focus Schedules</h1>
+        <h1 className="text-2xl sm:text-3xl font-display font-bold">Schedule &amp; Block rules</h1>
         <p className="text-sm text-[#4D433B] dark:text-[#C7BBA4]">
-          Pick active days and IST (Asia/Kolkata) time windows (such as Mon–Fri 09:00–11:00 IST) to automatically enforce group rules.
+          Pick active days, IST (Asia/Kolkata) time windows, and blocked apps or links for each workspace lab group.
         </p>
       </div>
 
-      {/* Crimson Schedule Card with colorful M T W T F S S day tiles matching PDF */}
+      {/* Crimson Schedule & Block Rules Card matching MindSpace PDF */}
       <form
         onSubmit={handleSubmit}
-        className="ms-crimson-panel rounded-3xl p-6 text-[#FAF5EB] space-y-4"
+        className="ms-crimson-panel rounded-3xl p-6 text-[#FAF5EB] space-y-5"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-semibold">
             <CalendarClock className="w-4 h-4 text-[#F4D9C7]" />
-            <span>Create Focus Window</span>
+            <span>Create block schedule</span>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E3E1DB] text-[#181211] text-[11px] font-semibold">
-            <Lock className="w-3 h-3" /> {strictLock ? 'Strict Lock ON' : 'Standard'}
-          </span>
+          <button
+            type="button"
+            aria-pressed={strictLock}
+            onClick={() => setStrictLock((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-colors ${
+              strictLock
+                ? 'bg-[#E3E1DB] text-[#181211]'
+                : 'bg-white/15 text-[#FAF5EB] hover:bg-white/25'
+            }`}
+          >
+            <Lock className="w-3 h-3" /> {strictLock ? 'Strict Lock' : 'Strict Lock: OFF'}
+          </button>
         </div>
         {error ? <p className="text-xs text-[#FFD2D2]">{error}</p> : null}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label htmlFor="sch-name" className="block text-xs font-medium text-[#EFE4D4] mb-1">Schedule Name</label>
+            <label htmlFor="sch-name" className="block text-xs font-medium text-[#EFE4D4] mb-1">Project / Schedule Name</label>
             <input
               id="sch-name"
               type="text"
@@ -549,7 +927,7 @@ export const AdminSchedulesSection: React.FC<AdminSchedulesProps> = ({
             />
           </div>
           <div>
-            <label htmlFor="sch-group" className="block text-xs font-medium text-[#EFE4D4] mb-1">Assign to Group</label>
+            <label htmlFor="sch-group" className="block text-xs font-medium text-[#EFE4D4] mb-1">Assign to team</label>
             <select
               id="sch-group"
               value={groupId}
@@ -563,7 +941,7 @@ export const AdminSchedulesSection: React.FC<AdminSchedulesProps> = ({
             </select>
           </div>
           <div>
-            <label htmlFor="sch-start" className="block text-xs font-medium text-[#EFE4D4] mb-1">Start Time</label>
+            <label htmlFor="sch-start" className="block text-xs font-medium text-[#EFE4D4] mb-1">Start Time (IST)</label>
             <input
               id="sch-start"
               type="time"
@@ -573,7 +951,7 @@ export const AdminSchedulesSection: React.FC<AdminSchedulesProps> = ({
             />
           </div>
           <div>
-            <label htmlFor="sch-end" className="block text-xs font-medium text-[#EFE4D4] mb-1">End Time</label>
+            <label htmlFor="sch-end" className="block text-xs font-medium text-[#EFE4D4] mb-1">End Time (IST)</label>
             <input
               id="sch-end"
               type="time"
@@ -584,7 +962,13 @@ export const AdminSchedulesSection: React.FC<AdminSchedulesProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[#EFE4D4]">
+            <span className="font-semibold">Blocking window</span>
+            <span className="font-mono text-[11px] text-[#E8D7C8]">
+              {formatDaysSummary(days)} · {startTime} – {endTime} IST
+            </span>
+          </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Select days of week">
             {[1, 2, 3, 4, 5, 6, 0].map((d) => {
               const active = days.includes(d);
@@ -605,24 +989,49 @@ export const AdminSchedulesSection: React.FC<AdminSchedulesProps> = ({
               );
             })}
           </div>
+        </div>
 
+        <PdfAdditionalAppsBuilder
+          selectedCategoryIds={selectedCategoryIds}
+          onToggleCategoryId={handleToggleCategoryId}
+          enabledDomains={enabledDomains}
+          customRows={customRows}
+          onToggleDomain={handleToggleDomain}
+          onAddLinks={handleAddLinks}
+          onRemoveCustomDomain={handleRemoveCustomDomain}
+          linkInput={linkInput}
+          onLinkInputChange={setLinkInput}
+          showCategories
+          actionWord="block"
+        />
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-white/15">
           <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer text-[#EFE4D4]">
             <input
               type="checkbox"
-              checked={strictLock}
-              onChange={(e) => setStrictLock(e.target.checked)}
+              checked={lockIncognito}
+              onChange={(e) => setLockIncognito(e.target.checked)}
               className="rounded border-white/40 text-[#181211]"
             />
-            <span>Enable Strict Lock during window</span>
+            <span>Incognito &amp; browser extensions are automatically locked during this window.</span>
           </label>
-        </div>
 
-        <button
-          type="submit"
-          className="px-6 py-2.5 rounded-full bg-[#E3E1DB] hover:bg-white text-[#181211] text-xs font-semibold transition-colors"
-        >
-          Save & schedule
-        </button>
+          <div className="flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={handleResetForm}
+              className="px-4 py-2 text-xs font-semibold text-[#EFE4D4] hover:text-white"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-6 py-2.5 rounded-full bg-[#E3E1DB] hover:bg-white text-[#181211] text-xs font-semibold transition-colors"
+            >
+              Save &amp; schedule
+            </button>
+          </div>
+        </div>
       </form>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

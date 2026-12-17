@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   Flame,
   Globe,
   Lock,
@@ -36,6 +37,7 @@ interface UserDashboardProps {
   currentUser: UserProfile;
   dataset: WorkspaceDataset;
   onSwitchSandboxRole: (role: UserRole) => void;
+  onBackHome: () => void;
   onLogout: () => void;
   onLogPomodoroSession: (durationMinutes: number, mode: FocusMode, strictLocked: boolean) => Promise<void>;
   onSubmitUnblockRequest: (domain: string, reason: string) => Promise<void>;
@@ -88,6 +90,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   currentUser,
   dataset,
   onSwitchSandboxRole,
+  onBackHome,
   onLogout,
   onLogPomodoroSession,
   onSubmitUnblockRequest,
@@ -298,6 +301,14 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       <header className="border-b border-[#AFA58F] dark:border-[#3A2C2B] bg-[#C8C3B6] dark:bg-[#1E1717]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={onBackHome}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#9E947E] dark:border-[#493736] bg-[#EAE6DC] dark:bg-[#271E1E] hover:bg-[#DFD9CA] dark:hover:bg-[#332626] text-xs font-semibold text-[#1A1312] dark:text-[#F2EAD9] shrink-0 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
             <span className="w-7 h-7 rounded-lg bg-[#6F0B0E] text-[#FAF5EB] flex items-center justify-center shrink-0">
               <ShieldCheck className="w-4 h-4" />
             </span>
