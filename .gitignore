@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+firebase-applet-config.json
+chrome-extension/firebase-config.js
+.playwright-cli/

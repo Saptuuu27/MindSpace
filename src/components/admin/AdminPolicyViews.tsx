@@ -23,11 +23,13 @@ import type {
 import {
   CATEGORY_LABELS,
   DAY_SHORT_LABELS,
+  QUICK_BLOCK_APPS,
   formatDaysSummary,
   formatTimeIST,
   getStrictLockStatusForGroup,
   isSessionActiveAt,
   normalizeDomain,
+  parseExtraDomainsInput,
 } from '../../utils/platformLogic';
 
 interface AdminBlockRulesProps {
@@ -35,8 +37,8 @@ interface AdminBlockRulesProps {
   rules: BlockRule[];
   sessions: LabSession[];
   schedules: Schedule[];
-  onCreateRule: (params: { groupId: string; type: RuleType; value: string; mode: RuleMode }) => Promise<void>;
-  onUpdateRule: (id: string, updates: Partial<Pick<BlockRule, 'groupId' | 'type' | 'value' | 'mode' | 'enabled'>>) => Promise<void>;
+  onCreateRule: (params: { groupId: string; type: RuleType; value: string; domains?: string[]; mode: RuleMode }) => Promise<void>;
+  onUpdateRule: (id: string, updates: Partial<Pick<BlockRule, 'groupId' | 'type' | 'value' | 'domains' | 'mode' | 'enabled'>>) => Promise<void>;
   onRequestDeleteRule: (rule: BlockRule) => void;
 }
 
@@ -55,27 +57,79 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
   const [value, setValue] = useState('');
   const [categoryVal, setCategoryVal] = useState<RuleCategory>('social');
   const [mode, setMode] = useState<RuleMode>('block');
+  const [extraDomains, setExtraDomains] = useState<string[]>([]);
+  const [extraAppInput, setExtraAppInput] = useState('');
   const [error, setError] = useState('');
+
+  const handleToggleQuickApp = (domain: string) => {
+    setExtraDomains((prev) =>
+      prev.includes(domain) ? prev.filter((d) => d !== domain) : [...prev, domain].slice(0, 50)
+    );
+  };
+
+  const handleAddExtraApps = () => {
+    setError('');
+    const parsed = parseExtraDomainsInput(extraAppInput);
+    if (parsed.length === 0) {
+      setError('Enter valid domain(s) separated by commas, e.g., twitch.tv, spotify.com.');
+      return;
+    }
+    setExtraDomains((prev) => [...new Set([...prev, ...parsed])].slice(0, 50));
+    setExtraAppInput('');
+  };
+
+  const handleRemoveExtraDomain = (domain: string) => {
+    setExtraDomains((prev) => prev.filter((d) => d !== domain));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    const finalVal = type === 'category' ? categoryVal : value.trim();
+    const pendingParsed = extraAppInput.trim() ? parseExtraDomainsInput(extraAppInput) : [];
+    const mergedExtras = [...new Set([...extraDomains, ...pendingParsed])].slice(0, 50);
+
+    let finalVal = type === 'category' ? categoryVal : value.trim();
+    if (!finalVal && (type === 'website' || type === 'whitelist') && mergedExtras.length > 0) {
+      finalVal = mergedExtras[0];
+    }
+
     if (!finalVal) {
       setError(
         type === 'website' || type === 'whitelist'
-          ? 'Enter a domain such as hotstar.com.'
+          ? 'Enter a domain or select extra apps below (e.g., hotstar.com).'
           : 'Enter a URL keyword.'
       );
       return;
     }
+
+    const domainPayload =
+      type === 'website' || type === 'whitelist'
+        ? [...new Set([normalizeDomain(finalVal), ...mergedExtras].filter(Boolean))].slice(0, 50)
+        : type === 'category' && mergedExtras.length > 0
+        ? mergedExtras
+        : undefined;
+
     if (editingRuleId) {
-      await onUpdateRule(editingRuleId, { groupId, type, value: finalVal, mode });
+      await onUpdateRule(editingRuleId, {
+        groupId,
+        type,
+        value: finalVal,
+        domains: domainPayload,
+        mode,
+      });
       setEditingRuleId(null);
     } else {
-      await onCreateRule({ groupId, type, value: finalVal, mode });
+      await onCreateRule({
+        groupId,
+        type,
+        value: finalVal,
+        domains: domainPayload,
+        mode,
+      });
     }
     setValue('');
+    setExtraDomains([]);
+    setExtraAppInput('');
   };
 
   const beginEdit = (r: BlockRule) => {
@@ -85,6 +139,8 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
     setMode(r.mode);
     if (r.type === 'category') setCategoryVal(r.value as RuleCategory);
     else setValue(r.value);
+    setExtraDomains(Array.isArray(r.domains) ? r.domains : []);
+    setExtraAppInput('');
   };
 
   return (
@@ -92,7 +148,7 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
       <div>
         <h1 className="text-2xl sm:text-3xl font-display font-bold">Schedule & Block Rules</h1>
         <p className="text-sm text-[#4D433B] dark:text-[#C7BBA4]">
-          Add website, category, or keyword block/allow rules and assign them to a specific lab group or all groups.
+          Add website, category, extra apps, or keyword block/allow rules and assign them to a specific lab group or all groups.
         </p>
       </div>
 
@@ -108,7 +164,7 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
           {editingRuleId ? (
             <button
               type="button"
-              onClick={() => { setEditingRuleId(null); setValue(''); }}
+              onClick={() => { setEditingRuleId(null); setValue(''); setExtraDomains([]); setExtraAppInput(''); }}
               className="text-xs text-[#E8D7C8] hover:underline"
             >
               Cancel edit
@@ -205,6 +261,82 @@ export const AdminBlockRulesSection: React.FC<AdminBlockRulesProps> = ({
             </select>
           </div>
         </div>
+
+        {type !== 'keyword' ? (
+          <div className="pt-2 border-t border-white/15 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-[#EFE4D4]">
+                Extra Apps & Domains to {mode === 'block' ? 'Block' : 'Allow'} (Optional multi-app list)
+              </p>
+              <span className="text-[11px] font-mono text-[#E8D7C8]">
+                {extraDomains.length} / 50 selected
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {QUICK_BLOCK_APPS.map((app) => {
+                const selected = extraDomains.includes(app.domain);
+                return (
+                  <button
+                    key={app.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => handleToggleQuickApp(app.domain)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                      selected
+                        ? 'bg-[#E3E1DB] text-[#181211] shadow-xs'
+                        : 'bg-white/12 hover:bg-white/22 text-[#FAF5EB]'
+                    }`}
+                  >
+                    {selected ? `✓ ${app.label}` : `+ ${app.label}`}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                aria-label="Add custom extra apps or domains"
+                value={extraAppInput}
+                onChange={(e) => setExtraAppInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddExtraApps();
+                  }
+                }}
+                placeholder="Add custom apps/domains (comma-separated, e.g. twitch.tv, discord.com)"
+                className="flex-1 px-3.5 py-2 rounded-full bg-[#D7D9DC] text-[#1A1414] placeholder:text-[#5B5550] text-xs sm:text-sm"
+              />
+              <button
+                type="button"
+                onClick={handleAddExtraApps}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-white/18 hover:bg-white/28 text-[#FAF5EB] text-xs font-semibold whitespace-nowrap shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Apps / Domains</span>
+              </button>
+            </div>
+
+            {extraDomains.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {extraDomains.map((dom) => (
+                  <button
+                    key={dom}
+                    type="button"
+                    aria-label={`Remove ${dom} from extra list`}
+                    onClick={() => handleRemoveExtraDomain(dom)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 hover:bg-black/40 text-[#FAF5EB] font-mono text-[11px]"
+                  >
+                    <span>{dom}</span>
+                    <span aria-hidden="true">×</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         <button
           type="submit"
@@ -633,7 +765,7 @@ export const AdminLabSessionSection: React.FC<AdminLabSessionProps> = ({
             </select>
           </div>
           <div>
-            <label htmlFor="sess-dur" className="block text-xs font-medium text-[#EFE4D4] mb-1">Duration (minutes)</label>
+            <label htmlFor="sess-dur" className="block text-xs font-medium text-[#EFE4D4] mb-1">Custom Duration (minutes)</label>
             <input
               id="sess-dur"
               type="number"
@@ -644,6 +776,24 @@ export const AdminLabSessionSection: React.FC<AdminLabSessionProps> = ({
               className="w-full px-3.5 py-2 rounded-full bg-[#D7D9DC] text-[#1A1414] font-mono text-sm"
             />
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-[#E8D7C8]">Quick durations:</span>
+          {[15, 30, 45, 60, 90, 120].map((mins) => (
+            <button
+              key={mins}
+              type="button"
+              onClick={() => setDurationMinutes(mins)}
+              className={`px-3 py-1 rounded-full font-mono text-xs font-semibold transition-colors ${
+                durationMinutes === mins
+                  ? 'bg-[#E3E1DB] text-[#181211]'
+                  : 'bg-white/15 hover:bg-white/25 text-[#FAF5EB]'
+              }`}
+            >
+              {mins}m
+            </button>
+          ))}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4">

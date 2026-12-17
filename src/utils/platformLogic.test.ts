@@ -10,6 +10,7 @@ import {
   getStrictLockStatusForGroup,
   isScheduleActiveAt,
   normalizeDomain,
+  parseExtraDomainsInput,
   parseUsersCsv,
 } from './platformLogic';
 import {
@@ -102,6 +103,31 @@ test('evaluateUrlAgainstPolicies checks websites, Indian categories, domains arr
   const wlOrg = { ...mockOrg, whitelistMode: true };
   assert.equal(evaluateUrlAgainstPolicies('https://nptel.ac.in/noc', wlOrg, mockRules, 'g1').blocked, false);
   assert.equal(evaluateUrlAgainstPolicies('https://wikipedia.org', wlOrg, mockRules, 'g1').blocked, true);
+
+  // Multi-domain website rule & Personal Custom Blocker
+  const extraAppsRule: BlockRule = {
+    id: 'r_extra',
+    orgId: 'org_kgit',
+    groupId: 'g1',
+    type: 'website',
+    value: 'instagram.com',
+    domains: ['instagram.com', 'youtube.com', 'twitch.tv'],
+    mode: 'block',
+    enabled: true,
+    createdBy: 'usr_a1',
+    createdAt: '',
+    updatedAt: '',
+  };
+  assert.equal(evaluateUrlAgainstPolicies('https://www.twitch.tv/stream', mockOrg, [extraAppsRule], 'g1').blocked, true);
+  assert.equal(evaluateUrlAgainstPolicies('https://open.spotify.com', mockOrg, mockRules, 'g1').blocked, false);
+  const personalRes = evaluateUrlAgainstPolicies('https://open.spotify.com', mockOrg, mockRules, 'g1', ['spotify.com']);
+  assert.equal(personalRes.blocked, true);
+  assert.equal(personalRes.matchedRule, 'Personal Custom Blocker');
+});
+
+test('parseExtraDomainsInput cleans, splits, and deduplicates multiple apps and domains', () => {
+  const parsed = parseExtraDomainsInput('https://www.Instagram.com/reels, youtube.com\ntwitch.tv  instagram.com invalid');
+  assert.deepEqual(parsed, ['instagram.com', 'youtube.com', 'twitch.tv']);
 });
 
 test('getStrictLockStatusForGroup detects active strict lock sessions and IST schedules', () => {

@@ -15,6 +15,7 @@ import {
   db,
   googleProvider,
   handleFirestoreError,
+  isFirebaseConfigured,
   OperationType,
 } from '../firebase';
 import {
@@ -122,6 +123,11 @@ export function useMindSpaceWorkspace() {
 
   // Firebase Auth listener + live Firestore subscription
   useEffect(() => {
+    if (!isFirebaseConfigured || !auth) {
+      setAuthReady(true);
+      return;
+    }
+
     let unsubWorkspace: (() => void) | null = null;
 
     const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
@@ -310,6 +316,13 @@ export function useMindSpaceWorkspace() {
         };
       }
 
+      if (!isFirebaseConfigured || !auth) {
+        return {
+          ok: false,
+          error: 'Firebase env vars are not configured. Set VITE_FIREBASE_* in .env.local or sign in with usr_a1 / usr_a4.',
+        };
+      }
+
       setAuthBusy(true);
       try {
         const cred = await signInWithEmailAndPassword(auth, emailOrId.trim(), password);
@@ -350,6 +363,12 @@ export function useMindSpaceWorkspace() {
       password: string;
       seedStarterData: boolean;
     }): Promise<{ ok: boolean; error?: string; needsProviderEnable?: boolean; orgCode?: string }> => {
+      if (!isFirebaseConfigured || !auth) {
+        return {
+          ok: false,
+          error: 'Firebase env vars are not configured. Set VITE_FIREBASE_* in .env.local to register live organizations.',
+        };
+      }
       setAuthBusy(true);
       try {
         const orgCode = generateOrgCode(params.orgName);
@@ -384,6 +403,12 @@ export function useMindSpaceWorkspace() {
   );
 
   const signInAdminWithGoogle = useCallback(async (): Promise<{ ok: boolean; error?: string }> => {
+    if (!isFirebaseConfigured || !auth) {
+      return {
+        ok: false,
+        error: 'Firebase env vars are not configured. Set VITE_FIREBASE_* in .env.local.',
+      };
+    }
     setAuthBusy(true);
     try {
       await signInWithPopup(auth, googleProvider);
@@ -443,6 +468,12 @@ export function useMindSpaceWorkspace() {
 
   const sendAdminPasswordReset = useCallback(
     async (email: string): Promise<{ ok: boolean; error?: string }> => {
+      if (!isFirebaseConfigured || !auth) {
+        return {
+          ok: false,
+          error: 'Firebase env vars are not configured. Set VITE_FIREBASE_* in .env.local.',
+        };
+      }
       setAuthBusy(true);
       try {
         await sendPasswordResetEmail(auth, email.trim());
@@ -491,6 +522,13 @@ export function useMindSpaceWorkspace() {
         };
       }
 
+      if (!isFirebaseConfigured || !auth) {
+        return {
+          ok: false,
+          error: 'Firebase env vars are not configured. Use Org Code KGIT24, ID CSE22-031, password Demo@1234.',
+        };
+      }
+
       setAuthBusy(true);
       try {
         const cred = await signInWithEmailAndPassword(auth, ident.toLowerCase(), password);
@@ -527,7 +565,7 @@ export function useMindSpaceWorkspace() {
   );
 
   const logout = useCallback(async () => {
-    if (!isSandbox && auth.currentUser) {
+    if (!isSandbox && isFirebaseConfigured && auth?.currentUser) {
       await signOut(auth);
     }
     setIsSandbox(false);
@@ -843,13 +881,23 @@ export function useMindSpaceWorkspace() {
 
   // Block Rules CRUD (respecting Strict Lock)
   const createRule = useCallback(
-    async (params: { groupId: string; type: RuleType; value: string; mode: RuleMode }) => {
+    async (params: { groupId: string; type: RuleType; value: string; domains?: string[]; mode: RuleMode }) => {
       if (!dataset || !currentUser) return;
       const cleanVal = params.type === 'website' ? normalizeDomain(params.value) : params.value.trim().toLowerCase();
       if (!cleanVal) {
         pushToast('error', 'Invalid rule value', 'Enter a valid domain, category, or keyword.');
         return;
       }
+      const cleanDomains = Array.isArray(params.domains)
+        ? [
+            ...new Set(
+              params.domains
+                .map((item) => (params.type === 'keyword' ? item.trim().toLowerCase() : normalizeDomain(item)))
+                .filter(Boolean)
+            ),
+          ].slice(0, 50)
+        : undefined;
+
       const id = makeDocId('rule');
       const now = new Date().toISOString();
       const rule: BlockRule = {
@@ -858,6 +906,7 @@ export function useMindSpaceWorkspace() {
         groupId: params.groupId,
         type: params.type,
         value: cleanVal.slice(0, 120),
+        ...(cleanDomains && cleanDomains.length > 0 ? { domains: cleanDomains } : {}),
         mode: params.mode,
         enabled: true,
         createdBy: currentUser.uid,
@@ -867,7 +916,7 @@ export function useMindSpaceWorkspace() {
       if (isSandbox) {
         setDataset((prev) => (prev ? { ...prev, rules: [rule, ...prev.rules] } : prev));
       } else {
-        await fsSetDoc('rules', id, {
+        const fsPayload: Record<string, unknown> = {
           orgId: rule.orgId,
           groupId: rule.groupId,
           type: rule.type,
@@ -877,16 +926,21 @@ export function useMindSpaceWorkspace() {
           createdBy: rule.createdBy,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-        });
+        };
+        if (cleanDomains && cleanDomains.length > 0) {
+          fsPayload.domains = cleanDomains;
+        }
+        await fsSetDoc('rules', id, fsPayload);
       }
-      await appendAuditLog('RULE_CREATED', 'rule', rule.value, `Added ${rule.mode} rule (${rule.type}) for ${rule.groupId}.`);
-      pushToast('success', 'Block rule saved', `${rule.mode.toUpperCase()}: ${rule.value}`);
+      const auditCount = cleanDomains && cleanDomains.length > 1 ? ` (${cleanDomains.length} domains)` : '';
+      await appendAuditLog('RULE_CREATED', 'rule', rule.value, `Added ${rule.mode} rule (${rule.type})${auditCount} for ${rule.groupId}.`);
+      pushToast('success', 'Block rule saved', `${rule.mode.toUpperCase()}: ${rule.value}${auditCount}`);
     },
     [appendAuditLog, currentUser, dataset, isSandbox, pushToast]
   );
 
   const updateRule = useCallback(
-    async (ruleId: string, updates: Partial<Pick<BlockRule, 'groupId' | 'type' | 'value' | 'mode' | 'enabled'>>) => {
+    async (ruleId: string, updates: Partial<Pick<BlockRule, 'groupId' | 'type' | 'value' | 'domains' | 'mode' | 'enabled'>>) => {
       if (!dataset) return;
       const existing = dataset.rules.find((r) => r.id === ruleId);
       if (!existing) return;
@@ -895,12 +949,24 @@ export function useMindSpaceWorkspace() {
         pushToast('error', 'Strict Lock active', lock.reason);
         return;
       }
+      const targetType = updates.type ?? existing.type;
       const nextValue =
         updates.value !== undefined
-          ? (updates.type ?? existing.type) === 'website'
+          ? targetType === 'website' || targetType === 'whitelist'
             ? normalizeDomain(updates.value)
             : updates.value.trim().toLowerCase()
           : existing.value;
+
+      const nextDomains =
+        updates.domains !== undefined
+          ? [
+              ...new Set(
+                updates.domains
+                  .map((item) => (targetType === 'keyword' ? item.trim().toLowerCase() : normalizeDomain(item)))
+                  .filter(Boolean)
+              ),
+            ].slice(0, 50)
+          : existing.domains;
 
       if (isSandbox) {
         setDataset((prev) =>
@@ -909,18 +975,28 @@ export function useMindSpaceWorkspace() {
                 ...prev,
                 rules: prev.rules.map((r) =>
                   r.id === ruleId
-                    ? { ...r, ...updates, value: nextValue, updatedAt: new Date().toISOString() }
+                    ? {
+                        ...r,
+                        ...updates,
+                        value: nextValue,
+                        ...(nextDomains !== undefined ? { domains: nextDomains } : {}),
+                        updatedAt: new Date().toISOString(),
+                      }
                     : r
                 ),
               }
             : prev
         );
       } else {
-        await fsUpdateDoc('rules', ruleId, {
+        const fsPayload: Record<string, unknown> = {
           ...updates,
           value: nextValue,
           updatedAt: serverTimestamp(),
-        });
+        };
+        if (nextDomains !== undefined) {
+          fsPayload.domains = nextDomains;
+        }
+        await fsUpdateDoc('rules', ruleId, fsPayload);
       }
       await appendAuditLog('RULE_UPDATED', 'rule', nextValue, 'Updated rule configuration.');
       pushToast('success', 'Rule updated', nextValue);
@@ -1443,13 +1519,14 @@ export function useMindSpaceWorkspace() {
   );
 
   const testAndLogUrlAttempt = useCallback(
-    async (rawUrl: string) => {
+    async (rawUrl: string, personalBlockedDomains: string[] = []) => {
       if (!dataset || !currentUser) return null;
       const result = evaluateUrlAgainstPolicies(
         rawUrl,
         dataset.organization,
         dataset.rules,
-        currentUser.groupId || 'all'
+        currentUser.groupId || 'all',
+        personalBlockedDomains
       );
       if (result.blocked) {
         const id = makeDocId('blog');

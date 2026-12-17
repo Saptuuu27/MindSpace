@@ -8,21 +8,25 @@ import {
   Moon,
   Pause,
   Play,
+  Plus,
   RotateCcw,
   Send,
   ShieldAlert,
+  ShieldBan,
   ShieldCheck,
   Sun,
 } from 'lucide-react';
 import type { WorkspaceDataset } from '../data/demoSeed';
-import type { FocusMode, RuleCategory, UserProfile, UserRole } from '../types/platform';
+import type { FocusMode, PersonalBlockerState, RuleCategory, UserProfile, UserRole } from '../types/platform';
 import {
   CATEGORY_LABELS,
+  QUICK_BLOCK_APPS,
   formatDateIST,
   formatDateTimeIST,
   getStrictLockStatusForGroup,
   isScheduleActiveAt,
   isSessionActiveAt,
+  parseExtraDomainsInput,
 } from '../utils/platformLogic';
 
 interface UserDashboardProps {
@@ -35,14 +39,47 @@ interface UserDashboardProps {
   onLogout: () => void;
   onLogPomodoroSession: (durationMinutes: number, mode: FocusMode, strictLocked: boolean) => Promise<void>;
   onSubmitUnblockRequest: (domain: string, reason: string) => Promise<void>;
-  onTestUrlAttempt: (url: string) => Promise<{ blocked: boolean; reason: string; domain: string } | null>;
+  onTestUrlAttempt: (
+    url: string,
+    personalBlockedDomains?: string[]
+  ) => Promise<{ blocked: boolean; reason: string; domain: string } | null>;
 }
 
 const MODE_PRESETS: Record<FocusMode, { label: string; minutes: number }> = {
   pomodoro: { label: 'Pomodoro (25m)', minutes: 25 },
   deep_study: { label: 'Deep Study (50m)', minutes: 50 },
-  sprint: { label: 'Quick Sprint (15m)', minutes: 15 },
+  sprint: { label: 'Sprint (15m)', minutes: 15 },
+  custom: { label: 'Custom', minutes: 35 },
 };
+
+const DEFAULT_PERSONAL_BLOCKER: PersonalBlockerState = {
+  domains: ['instagram.com', 'youtube.com'],
+  durationMinutes: 45,
+  strictLock: false,
+  active: false,
+  startedAt: '',
+  endsAt: '',
+};
+
+function loadPersonalBlocker(uid: string): PersonalBlockerState {
+  try {
+    const raw = localStorage.getItem(`mindspace_personal_blocker_${uid}`);
+    if (!raw) return DEFAULT_PERSONAL_BLOCKER;
+    const parsed = JSON.parse(raw) as Partial<PersonalBlockerState>;
+    const endsMs = parsed.endsAt ? Date.parse(parsed.endsAt) : 0;
+    const stillActive = Boolean(parsed.active && endsMs > Date.now());
+    return {
+      domains: Array.isArray(parsed.domains) ? parsed.domains.map(String) : DEFAULT_PERSONAL_BLOCKER.domains,
+      durationMinutes: Math.max(1, Math.min(480, Number(parsed.durationMinutes) || 45)),
+      strictLock: Boolean(parsed.strictLock),
+      active: stillActive,
+      startedAt: stillActive && parsed.startedAt ? parsed.startedAt : '',
+      endsAt: stillActive && parsed.endsAt ? parsed.endsAt : '',
+    };
+  } catch {
+    return DEFAULT_PERSONAL_BLOCKER;
+  }
+}
 
 export const UserDashboard: React.FC<UserDashboardProps> = ({
   theme,
@@ -77,10 +114,12 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const myBlockedCount = dataset.blockLogs.filter((b) => b.userId === currentUser.uid).length;
 
   const [focusMode, setFocusMode] = useState<FocusMode>('pomodoro');
+  const [customMinutes, setCustomMinutes] = useState<number>(35);
   const [personalStrictLock, setPersonalStrictLock] = useState<boolean>(dataset.organization.strictLockDefault);
   const [running, setRunning] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(MODE_PRESETS.pomodoro.minutes * 60);
 
+  const activeModeMinutes = focusMode === 'custom' ? customMinutes : MODE_PRESETS[focusMode].minutes;
   const timerLocked = running && (strictStatus.locked || personalStrictLock);
 
   useEffect(() => {
@@ -90,34 +129,134 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         if (prev <= 1) {
           window.clearInterval(id);
           setRunning(false);
-          const mins = MODE_PRESETS[focusMode].minutes;
-          void onLogPomodoroSession(mins, focusMode, strictStatus.locked || personalStrictLock);
-          return MODE_PRESETS[focusMode].minutes * 60;
+          void onLogPomodoroSession(activeModeMinutes, focusMode, strictStatus.locked || personalStrictLock);
+          return activeModeMinutes * 60;
         }
         return prev - 1;
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [focusMode, onLogPomodoroSession, personalStrictLock, running, strictStatus.locked]);
+  }, [activeModeMinutes, focusMode, onLogPomodoroSession, personalStrictLock, running, strictStatus.locked]);
 
   const handleSelectMode = (nextMode: FocusMode) => {
     if (timerLocked) return;
     setRunning(false);
     setFocusMode(nextMode);
-    setSecondsLeft(MODE_PRESETS[nextMode].minutes * 60);
+    const nextMins = nextMode === 'custom' ? customMinutes : MODE_PRESETS[nextMode].minutes;
+    setSecondsLeft(nextMins * 60);
+  };
+
+  const handleCustomMinutesChange = (rawMins: number) => {
+    const clamped = Math.max(1, Math.min(240, Math.floor(rawMins) || 1));
+    setCustomMinutes(clamped);
+    if (!running && !timerLocked) {
+      setFocusMode('custom');
+      setSecondsLeft(clamped * 60);
+    }
   };
 
   const handleReset = () => {
     if (timerLocked) return;
     setRunning(false);
-    setSecondsLeft(MODE_PRESETS[focusMode].minutes * 60);
+    setSecondsLeft(activeModeMinutes * 60);
   };
 
   const handleCompleteNow = async () => {
     if (timerLocked) return;
     setRunning(false);
-    await onLogPomodoroSession(MODE_PRESETS[focusMode].minutes, focusMode, strictStatus.locked || personalStrictLock);
-    setSecondsLeft(MODE_PRESETS[focusMode].minutes * 60);
+    await onLogPomodoroSession(activeModeMinutes, focusMode, strictStatus.locked || personalStrictLock);
+    setSecondsLeft(activeModeMinutes * 60);
+  };
+
+  // Personal Custom Blocker (Extra Apps & Domains + Custom Block Duration)
+  const [blockerState, setBlockerState] = useState<PersonalBlockerState>(() => loadPersonalBlocker(currentUser.uid));
+  const [customAppInput, setCustomAppInput] = useState('');
+  const [blockerError, setBlockerError] = useState('');
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    setBlockerState(loadPersonalBlocker(currentUser.uid));
+  }, [currentUser.uid]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(`mindspace_personal_blocker_${currentUser.uid}`, JSON.stringify(blockerState));
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [blockerState, currentUser.uid]);
+
+  useEffect(() => {
+    if (!blockerState.active) return;
+    const id = window.setInterval(() => {
+      const now = Date.now();
+      setNowMs(now);
+      if (blockerState.endsAt && Date.parse(blockerState.endsAt) <= now) {
+        setBlockerState((prev) => ({ ...prev, active: false, startedAt: '', endsAt: '' }));
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [blockerState.active, blockerState.endsAt]);
+
+  const blockerRemainingSec = blockerState.active && blockerState.endsAt
+    ? Math.max(0, Math.floor((Date.parse(blockerState.endsAt) - nowMs) / 1000))
+    : 0;
+  const blockerIsActive = blockerState.active && blockerRemainingSec > 0;
+  const blockerLocked = blockerIsActive && (blockerState.strictLock || strictStatus.locked);
+  const activePersonalDomains = blockerIsActive ? blockerState.domains : [];
+
+  const handleTogglePersonalApp = (domain: string) => {
+    if (blockerLocked) return;
+    setBlockerError('');
+    setBlockerState((prev) => ({
+      ...prev,
+      domains: prev.domains.includes(domain)
+        ? prev.domains.filter((d) => d !== domain)
+        : [...prev.domains, domain].slice(0, 50),
+    }));
+  };
+
+  const handleAddPersonalDomains = () => {
+    if (blockerLocked) return;
+    setBlockerError('');
+    const parsed = parseExtraDomainsInput(customAppInput);
+    if (parsed.length === 0) {
+      setBlockerError('Enter valid domain(s) such as spotify.com, twitch.tv.');
+      return;
+    }
+    setBlockerState((prev) => ({
+      ...prev,
+      domains: [...new Set([...prev.domains, ...parsed])].slice(0, 50),
+    }));
+    setCustomAppInput('');
+  };
+
+  const handleStartPersonalBlocker = () => {
+    setBlockerError('');
+    const pendingParsed = customAppInput.trim() ? parseExtraDomainsInput(customAppInput) : [];
+    const finalDomains = [...new Set([...blockerState.domains, ...pendingParsed])].slice(0, 50);
+    if (finalDomains.length === 0) {
+      setBlockerError('Select or add at least one app or domain before starting your custom block.');
+      return;
+    }
+    const mins = Math.max(1, Math.min(480, Number(blockerState.durationMinutes) || 30));
+    const startMs = Date.now();
+    const endsIso = new Date(startMs + mins * 60000).toISOString();
+    setNowMs(startMs);
+    setCustomAppInput('');
+    setBlockerState((prev) => ({
+      ...prev,
+      domains: finalDomains,
+      durationMinutes: mins,
+      active: true,
+      startedAt: new Date(startMs).toISOString(),
+      endsAt: endsIso,
+    }));
+  };
+
+  const handleStopPersonalBlocker = () => {
+    if (blockerLocked) return;
+    setBlockerState((prev) => ({ ...prev, active: false, startedAt: '', endsAt: '' }));
   };
 
   const [reqDomain, setReqDomain] = useState('');
@@ -145,7 +284,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
   const handleCheckUrl = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await onTestUrlAttempt(testUrl);
+    const res = await onTestUrlAttempt(testUrl, activePersonalDomains);
     if (res) setTestResult(res);
   };
 
@@ -291,23 +430,60 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               </label>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {(Object.keys(MODE_PRESETS) as FocusMode[]).map((m) => (
                 <button
                   key={m}
                   type="button"
                   disabled={timerLocked}
                   onClick={() => handleSelectMode(m)}
-                  className={`py-2 px-2 rounded-full text-xs font-semibold transition-colors ${
+                  className={`py-2 px-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
                     focusMode === m
                       ? 'bg-[#6F0B0E] text-[#FAF5EB]'
                       : 'bg-[#E2DCCB] dark:bg-[#2B2020] text-[#2A201D] dark:text-[#E7DEC9] disabled:opacity-50'
                   }`}
                 >
-                  {MODE_PRESETS[m].label}
+                  {m === 'custom' ? `Custom (${customMinutes}m)` : MODE_PRESETS[m].label}
                 </button>
               ))}
             </div>
+
+            {focusMode === 'custom' ? (
+              <div className="rounded-2xl border border-[#BFB49D] dark:border-[#3E2E2E] bg-[#EAE6DC]/80 dark:bg-[#191212] p-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label htmlFor="custom-focus-mins" className="text-xs font-semibold">
+                    Custom Focus Duration (1–240 min)
+                  </label>
+                  <input
+                    id="custom-focus-mins"
+                    type="number"
+                    min={1}
+                    max={240}
+                    disabled={timerLocked || running}
+                    value={customMinutes}
+                    onChange={(e) => handleCustomMinutesChange(Number(e.target.value))}
+                    className="w-24 px-3 py-1.5 rounded-full border border-[#B5AA92] dark:border-[#493736] bg-white dark:bg-[#261B1B] font-mono text-xs text-center disabled:opacity-50"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[10, 20, 35, 45, 60, 90, 120].map((mins) => (
+                    <button
+                      key={mins}
+                      type="button"
+                      disabled={timerLocked || running}
+                      onClick={() => handleCustomMinutesChange(mins)}
+                      className={`px-2.5 py-1 rounded-full font-mono text-[11px] font-semibold transition-colors ${
+                        customMinutes === mins
+                          ? 'bg-[#6F0B0E] text-[#FAF5EB]'
+                          : 'bg-[#DFD7C4] dark:bg-[#2A1F1F] hover:bg-[#D2C8B2] disabled:opacity-50'
+                      }`}
+                    >
+                      {mins}m
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
 
             <div className="py-8 rounded-3xl bg-[#6F0B0E] text-[#FAF5EB] text-center shadow-inner">
               <p className="font-mono text-5xl sm:text-6xl font-bold tabular-nums tracking-tight">
@@ -403,6 +579,23 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               </div>
             ) : null}
 
+            {blockerIsActive ? (
+              <div className="rounded-2xl bg-[#6F0B0E] text-[#FAF5EB] px-4 py-3 text-xs flex items-center justify-between gap-2">
+                <div>
+                  <p className="font-semibold">
+                    Personal Custom Blocker Active · {blockerState.domains.length} domains blocked
+                  </p>
+                  <p className="text-[11px] text-[#E8D7C8] truncate max-w-xs sm:max-w-md">
+                    {blockerState.domains.join(', ')}
+                  </p>
+                </div>
+                <span className="font-mono font-bold tabular-nums shrink-0">
+                  {String(Math.floor(blockerRemainingSec / 60)).padStart(2, '0')}:
+                  {String(blockerRemainingSec % 60).padStart(2, '0')}
+                </span>
+              </div>
+            ) : null}
+
             <div className="divide-y divide-[#C6BBA4] dark:divide-[#3E2E2E] max-h-80 overflow-y-auto pr-1">
               {activeRules.length === 0 ? (
                 <p className="text-sm text-[#594E45] dark:text-[#BEB29D] py-4">No block rules assigned to your group.</p>
@@ -438,7 +631,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
             <form onSubmit={handleCheckUrl} className="pt-4 border-t border-[#BFB49D] dark:border-[#3E2E2E] space-y-2.5">
               <label htmlFor="check-url" className="block text-xs font-semibold">
-                Test URL Against Active Policy
+                Test URL Against Active Policy & Custom Blocker
               </label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
@@ -471,6 +664,196 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             </form>
           </section>
         </div>
+
+        {/* Personal Custom Blocker & Extra Apps Section */}
+        <section className="ms-crimson-panel rounded-3xl p-6 text-[#FAF5EB] space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <ShieldBan className="w-5 h-5 text-[#F4D9C7]" />
+                <h2 className="text-xl font-display font-bold">Personal Custom Blocker & Extra Apps</h2>
+              </div>
+              <p className="text-xs text-[#E8D7C8] mt-1">
+                Pick extra apps or add custom domains and set your own block duration for distraction-free study or deep work.
+              </p>
+            </div>
+            {blockerIsActive ? (
+              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#E3E1DB] text-[#181211] font-mono text-xs font-bold tabular-nums w-fit">
+                {blockerLocked ? <Lock className="w-3.5 h-3.5" /> : null}
+                <span>
+                  ACTIVE · {String(Math.floor(blockerRemainingSec / 60)).padStart(2, '0')}:
+                  {String(blockerRemainingSec % 60).padStart(2, '0')}
+                </span>
+              </span>
+            ) : null}
+          </div>
+
+          {blockerError ? <p className="text-xs text-[#FFD2D2] font-medium">{blockerError}</p> : null}
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2 text-xs text-[#EFE4D4]">
+              <span className="font-semibold">Quick-Add Popular Apps & Sites</span>
+              <span className="font-mono text-[11px]">{blockerState.domains.length} / 50 selected</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {QUICK_BLOCK_APPS.map((app) => {
+                const selected = blockerState.domains.includes(app.domain);
+                return (
+                  <button
+                    key={app.id}
+                    type="button"
+                    disabled={blockerLocked}
+                    aria-pressed={selected}
+                    onClick={() => handleTogglePersonalApp(app.domain)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                      selected
+                        ? 'bg-[#E3E1DB] text-[#181211] shadow-xs'
+                        : 'bg-white/12 hover:bg-white/22 text-[#FAF5EB]'
+                    } disabled:opacity-50`}
+                  >
+                    {selected ? `✓ ${app.label}` : `+ ${app.label}`}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+            <div className="lg:col-span-6 space-y-1.5">
+              <label htmlFor="personal-extra-domains" className="block text-xs font-medium text-[#EFE4D4]">
+                Add Extra Custom Domains / Apps
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="personal-extra-domains"
+                  type="text"
+                  disabled={blockerLocked}
+                  value={customAppInput}
+                  onChange={(e) => setCustomAppInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddPersonalDomains();
+                    }
+                  }}
+                  placeholder="e.g., spotify.com, twitch.tv, chess.com"
+                  className="flex-1 px-3.5 py-2 rounded-full bg-[#D7D9DC] text-[#1A1414] placeholder:text-[#5B5550] text-xs sm:text-sm disabled:opacity-60"
+                />
+                <button
+                  type="button"
+                  disabled={blockerLocked}
+                  onClick={handleAddPersonalDomains}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/18 hover:bg-white/28 disabled:opacity-50 text-[#FAF5EB] text-xs font-semibold whitespace-nowrap shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add App</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-3 space-y-1.5">
+              <label htmlFor="personal-block-duration" className="block text-xs font-medium text-[#EFE4D4]">
+                Custom Block Duration (min)
+              </label>
+              <input
+                id="personal-block-duration"
+                type="number"
+                min={1}
+                max={480}
+                disabled={blockerLocked}
+                value={blockerState.durationMinutes}
+                onChange={(e) =>
+                  setBlockerState((prev) => ({
+                    ...prev,
+                    durationMinutes: Math.max(1, Math.min(480, Number(e.target.value) || 30)),
+                  }))
+                }
+                className="w-full px-3.5 py-2 rounded-full bg-[#D7D9DC] text-[#1A1414] font-mono text-sm disabled:opacity-60"
+              />
+            </div>
+
+            <div className="lg:col-span-3 flex flex-wrap items-center gap-1.5">
+              {[15, 30, 45, 60, 120].map((mins) => (
+                <button
+                  key={mins}
+                  type="button"
+                  disabled={blockerLocked}
+                  onClick={() => setBlockerState((prev) => ({ ...prev, durationMinutes: mins }))}
+                  className={`px-3 py-2 rounded-full font-mono text-xs font-semibold transition-colors ${
+                    blockerState.durationMinutes === mins
+                      ? 'bg-[#E3E1DB] text-[#181211]'
+                      : 'bg-white/15 hover:bg-white/25 text-[#FAF5EB]'
+                  } disabled:opacity-50`}
+                >
+                  {mins}m
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {blockerState.domains.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {blockerState.domains.map((dom) => (
+                <button
+                  key={dom}
+                  type="button"
+                  disabled={blockerLocked}
+                  aria-label={`Remove ${dom} from custom blocker`}
+                  onClick={() => handleTogglePersonalApp(dom)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/25 hover:bg-black/40 disabled:opacity-60 text-[#FAF5EB] font-mono text-xs"
+                >
+                  <span>{dom}</span>
+                  {!blockerLocked ? <span aria-hidden="true">×</span> : null}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <div className="pt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
+            <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer text-[#EFE4D4]">
+              <input
+                type="checkbox"
+                disabled={blockerLocked}
+                checked={blockerState.strictLock}
+                onChange={(e) => setBlockerState((prev) => ({ ...prev, strictLock: e.target.checked }))}
+                className="rounded border-white/40 text-[#181211]"
+              />
+              <span>Strict Lock custom block (cannot stop or remove sites until countdown finishes)</span>
+            </label>
+
+            <div className="flex items-center gap-2">
+              {blockerIsActive ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={blockerLocked}
+                    onClick={handleStopPersonalBlocker}
+                    className="px-5 py-2.5 rounded-full bg-black/30 hover:bg-black/45 disabled:opacity-45 text-[#FAF5EB] text-xs font-semibold"
+                  >
+                    {blockerLocked ? 'Locked Until Timer Ends' : 'Stop Custom Block'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={blockerLocked}
+                    onClick={handleStartPersonalBlocker}
+                    className="px-5 py-2.5 rounded-full bg-[#E3E1DB] hover:bg-white disabled:opacity-45 text-[#181211] text-xs font-semibold"
+                  >
+                    Update Duration ({blockerState.durationMinutes}m)
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleStartPersonalBlocker}
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#E3E1DB] hover:bg-white text-[#181211] text-xs font-semibold shadow-xs"
+                >
+                  <ShieldBan className="w-4 h-4" />
+                  <span>Start Custom Block ({blockerState.durationMinutes}m)</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Request Unblock Form */}

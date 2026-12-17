@@ -50,6 +50,36 @@ export const CATEGORY_LABELS: Record<RuleCategory, string> = {
   cricket: 'Cricket & Entertainment',
 };
 
+export interface QuickBlockApp {
+  id: string;
+  label: string;
+  domain: string;
+  category: RuleCategory;
+}
+
+export const QUICK_BLOCK_APPS: readonly QuickBlockApp[] = [
+  { id: 'instagram', label: 'Instagram', domain: 'instagram.com', category: 'social' },
+  { id: 'youtube', label: 'YouTube', domain: 'youtube.com', category: 'streaming' },
+  { id: 'whatsapp', label: 'WhatsApp Web', domain: 'web.whatsapp.com', category: 'social' },
+  { id: 'hotstar', label: 'Hotstar', domain: 'hotstar.com', category: 'streaming' },
+  { id: 'flipkart', label: 'Flipkart', domain: 'flipkart.com', category: 'shopping' },
+  { id: 'cricbuzz', label: 'Cricbuzz', domain: 'cricbuzz.com', category: 'cricket' },
+  { id: 'sharechat', label: 'ShareChat', domain: 'sharechat.com', category: 'social' },
+  { id: 'bgmi', label: 'BGMI', domain: 'bgmi.com', category: 'games' },
+  { id: 'chatgpt', label: 'ChatGPT', domain: 'chatgpt.com', category: 'ai_chat' },
+  { id: 'reddit', label: 'Reddit', domain: 'reddit.com', category: 'social' },
+  { id: 'zomato', label: 'Zomato', domain: 'zomato.com', category: 'shopping' },
+  { id: 'netflix', label: 'Netflix', domain: 'netflix.com', category: 'streaming' },
+];
+
+export function parseExtraDomainsInput(raw: string): string[] {
+  const tokens = raw
+    .split(/[\s,;]+/)
+    .map((part) => normalizeDomain(part))
+    .filter((dom) => Boolean(dom) && dom.includes('.') && dom.length >= 3);
+  return [...new Set(tokens)].slice(0, 50);
+}
+
 export const DAY_SHORT_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
 const WEEKDAY_NAME_TO_NUM: Record<string, number> = {
@@ -254,12 +284,26 @@ export function evaluateUrlAgainstPolicies(
   rawUrl: string,
   org: Organization,
   rules: BlockRule[],
-  groupId: string
+  groupId: string,
+  personalBlockedDomains: string[] = []
 ): UrlCheckResult {
   const domain = normalizeDomain(rawUrl);
   const fullLower = rawUrl.trim().toLowerCase();
   if (!domain) {
     return { blocked: false, reason: 'Enter a valid URL or domain', matchedRule: '', domain: '' };
+  }
+
+  // Personal Custom Blocker overrides (user-configured domains for their chosen block duration)
+  const matchedPersonal = personalBlockedDomains
+    .map(normalizeDomain)
+    .find((d) => Boolean(d) && domainMatches(domain, d));
+  if (matchedPersonal) {
+    return {
+      blocked: true,
+      reason: `Blocked by Personal Custom Blocker (${matchedPersonal})`,
+      matchedRule: 'Personal Custom Blocker',
+      domain,
+    };
   }
 
   const scopedRules = rules.filter(
@@ -311,12 +355,16 @@ export function evaluateUrlAgainstPolicies(
     if (rule.mode !== 'block') continue;
 
     if (rule.type === 'website') {
-      const target = normalizeDomain(rule.value);
-      if (target && domainMatches(domain, target)) {
+      const targets = [
+        normalizeDomain(rule.value),
+        ...(Array.isArray(rule.domains) ? rule.domains.map(normalizeDomain) : []),
+      ].filter(Boolean);
+      const matchedTarget = targets.find((t) => domainMatches(domain, t));
+      if (matchedTarget) {
         return {
           blocked: true,
-          reason: `Blocked by website rule: ${target}`,
-          matchedRule: target,
+          reason: `Blocked by website rule: ${matchedTarget}`,
+          matchedRule: matchedTarget,
           domain,
         };
       }

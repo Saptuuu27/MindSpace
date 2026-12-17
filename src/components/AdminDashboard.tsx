@@ -69,8 +69,8 @@ interface AdminDashboardProps {
   onBulkImportUsers: (rows: ParsedCsvUserRow[], defaultPassword: string) => Promise<{ imported: number; skipped: number }>;
   onToggleUserStatus: (uid: string) => Promise<void>;
   onResetPassword: (user: UserProfile) => Promise<void>;
-  onCreateRule: (params: { groupId: string; type: RuleType; value: string; mode: RuleMode }) => Promise<void>;
-  onUpdateRule: (id: string, updates: Partial<Pick<BlockRule, 'groupId' | 'type' | 'value' | 'mode' | 'enabled'>>) => Promise<void>;
+  onCreateRule: (params: { groupId: string; type: RuleType; value: string; domains?: string[]; mode: RuleMode }) => Promise<void>;
+  onUpdateRule: (id: string, updates: Partial<Pick<BlockRule, 'groupId' | 'type' | 'value' | 'domains' | 'mode' | 'enabled'>>) => Promise<void>;
   onDeleteRule: (id: string) => Promise<void>;
   onCreateSchedule: (params: { groupId: string; name: string; days: number[]; startTime: string; endTime: string; strictLock: boolean }) => Promise<void>;
   onToggleSchedule: (id: string) => Promise<void>;

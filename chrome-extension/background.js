@@ -254,18 +254,24 @@ async function applyDeclarativeRules(cache) {
       if (rule.mode !== 'block') continue;
 
       if (rule.type === 'website') {
-        const dom = normalizeDomain(rule.value);
-        if (dom) {
+        const targets = [
+          ...new Set(
+            [rule.value, ...(Array.isArray(rule.domains) ? rule.domains : [])]
+              .map(normalizeDomain)
+              .filter(Boolean)
+          ),
+        ];
+        if (targets.length > 0) {
           dynamicRules.push({
             id: nextId++,
             priority: 10,
             action: {
               type: 'redirect',
               redirect: {
-                extensionPath: `/blocked.html?domain=${encodeURIComponent(dom)}&rule=${encodeURIComponent(dom)}`,
+                extensionPath: `/blocked.html?domain=${encodeURIComponent(targets[0])}&rule=${encodeURIComponent(targets.join(', '))}`,
               },
             },
-            condition: { requestDomains: [dom], resourceTypes: ['main_frame'] },
+            condition: { requestDomains: targets, resourceTypes: ['main_frame'] },
           });
         }
       } else if (rule.type === 'category') {
@@ -412,6 +418,9 @@ export async function syncWorkspaceRules() {
 }
 
 async function loginExtensionMember({ orgCode, email, password }) {
+  if (!FIREBASE_CONFIG.apiKey || String(FIREBASE_CONFIG.apiKey).startsWith('YOUR_')) {
+    throw new Error('Extension Firebase config not generated yet. Run `npm run sync:ext` from your project root.');
+  }
   const res = await fetch(`${AUTH_BASE}/accounts:signInWithPassword?key=${FIREBASE_CONFIG.apiKey}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

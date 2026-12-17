@@ -245,7 +245,7 @@ service cloud.firestore {
         && isValidId(data.userId)
         && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 80
         && data.durationMinutes is number && data.durationMinutes >= 1 && data.durationMinutes <= 240
-        && data.mode in ['pomodoro', 'deep_study', 'sprint']
+        && data.mode in ['pomodoro', 'deep_study', 'sprint', 'custom']
         && data.strictLocked is bool
         && data.completed is bool
         && data.createdAt is timestamp;

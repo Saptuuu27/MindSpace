@@ -1,7 +1,8 @@
+// Copy to chrome-extension/firebase-config.js or run `npm run sync:ext` to populate from .env.local
 export const FIREBASE_CONFIG = {
-  projectId: 'synthetic-cocoa-xskhn',
-  apiKey: 'AIzaSyAU5a_hwT4KE2zGcisNxI_p60dXDnWqzog',
-  firestoreDatabaseId: 'ai-studio-mindspace-e45a165a-6a86-4078-ad9d-0cc05bfb513c',
+  projectId: 'YOUR_FIREBASE_PROJECT_ID',
+  apiKey: 'YOUR_FIREBASE_API_KEY',
+  firestoreDatabaseId: 'YOUR_FIRESTORE_DATABASE_ID',
 };
 
 export const CATEGORY_DOMAINS = {

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import dotenv from 'dotenv';
 import { initializeApp } from 'firebase/app';
 import { getAuth, signInWithEmailAndPassword } from 'firebase/auth';
 import {
@@ -17,6 +18,9 @@ import {
   INDIA_SEED_DATA,
 } from '../src/data/demoSeed';
 
+dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
+dotenv.config();
+
 interface FirebaseAppletConfig {
   projectId: string;
   appId: string;
@@ -26,7 +30,29 @@ interface FirebaseAppletConfig {
 }
 
 function loadFirebaseConfig(): FirebaseAppletConfig {
+  const envApiKey = process.env.VITE_FIREBASE_API_KEY ?? process.env.FIREBASE_API_KEY ?? '';
+  const envProjectId = process.env.VITE_FIREBASE_PROJECT_ID ?? process.env.FIREBASE_PROJECT_ID ?? '';
+  const envAppId = process.env.VITE_FIREBASE_APP_ID ?? process.env.FIREBASE_APP_ID ?? '';
+  const envAuthDomain = process.env.VITE_FIREBASE_AUTH_DOMAIN ?? process.env.FIREBASE_AUTH_DOMAIN ?? '';
+  const envDbId =
+    process.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID ?? process.env.FIREBASE_FIRESTORE_DATABASE_ID ?? '';
+
+  if (envApiKey && envProjectId && envAppId) {
+    return {
+      apiKey: envApiKey,
+      projectId: envProjectId,
+      appId: envAppId,
+      authDomain: envAuthDomain || `${envProjectId}.firebaseapp.com`,
+      firestoreDatabaseId: envDbId || undefined,
+    };
+  }
+
   const cfgPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
+  if (!fs.existsSync(cfgPath)) {
+    throw new Error(
+      'Missing Firebase env vars. Set VITE_FIREBASE_API_KEY, VITE_FIREBASE_PROJECT_ID, and VITE_FIREBASE_APP_ID in .env.local.'
+    );
+  }
   const raw = fs.readFileSync(cfgPath, 'utf-8');
   return JSON.parse(raw) as FirebaseAppletConfig;
 }

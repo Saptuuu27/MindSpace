@@ -213,7 +213,7 @@
         "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
         "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
         "durationMinutes": { "type": "number" },
-        "mode": { "type": "string", "enum": ["pomodoro", "deep_study", "sprint"] },
+        "mode": { "type": "string", "enum": ["pomodoro", "deep_study", "sprint", "custom"] },
         "strictLocked": { "type": "boolean" },
         "completed": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" }

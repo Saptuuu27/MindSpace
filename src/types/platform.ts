@@ -11,9 +11,18 @@ export type RuleCategory =
 export type RuleMode = 'block' | 'allow';
 export type SessionStatus = 'active' | 'scheduled' | 'completed' | 'ended';
 export type RequestStatus = 'pending' | 'approved' | 'denied';
-export type FocusMode = 'pomodoro' | 'deep_study' | 'sprint';
+export type FocusMode = 'pomodoro' | 'deep_study' | 'sprint' | 'custom';
 export type AnnouncementPriority = 'normal' | 'important';
 export type OrgType = 'college' | 'office';
+
+export interface PersonalBlockerState {
+  domains: string[];
+  durationMinutes: number;
+  strictLock: boolean;
+  active: boolean;
+  startedAt: string;
+  endsAt: string;
+}
 
 export interface Organization {
   id: string;
