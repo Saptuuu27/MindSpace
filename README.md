@@ -155,3 +155,4 @@ npx --yes tsx --test src/utils/platformLogic.test.ts firestore.rules.test.ts
 # Lint Firestore security rules
 npx eslint firestore.rules
 ```
+For No-Coders
